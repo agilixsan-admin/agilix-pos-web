@@ -124,9 +124,13 @@ export const SetPasswordScreen: React.FC = () => {
       <div className="max-w-md w-full space-y-6">
         {/* Brand Header */}
         <div className="text-center">
-          <div className="w-14 h-14 bg-[#0D5C53] rounded-2xl flex items-center justify-center text-white mx-auto shadow-md mb-4 font-black text-2xl tracking-wider">
-            S
-          </div>
+          <img
+            src="/logo-saji.png"
+            alt="Logo SAJI"
+            width={64}
+            height={64}
+            className="w-16 h-16 object-contain mx-auto mb-4"
+          />
           <h1 className="text-2xl font-bold text-slate-800 tracking-tight">SAJI</h1>
           <p className="text-xs text-teal-700 font-medium mt-0.5">by Agilix Tech Solution</p>
           <p className="text-xs text-slate-500 mt-1">Aktivasi Akun & Pembuatan Kata Sandi</p>

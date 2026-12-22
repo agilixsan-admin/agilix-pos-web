@@ -167,9 +167,13 @@ export const LoginScreen: React.FC = () => {
         <div className="bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 rounded-2xl shadow-[0_12px_40px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.4)] p-7 sm:p-9 transition-all">
           {/* Brand Header */}
           <div className="flex flex-col items-center text-center mb-7">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-b from-[#2563EB] to-[#1D4ED8] text-white flex items-center justify-center shadow-md shadow-blue-500/20 mb-3.5 ring-4 ring-blue-500/10 font-black text-2xl tracking-wider">
-              S
-            </div>
+            <img
+              src="/logo-saji.png"
+              alt="Logo SAJI"
+              width={64}
+              height={64}
+              className="w-16 h-16 object-contain mb-3"
+            />
             <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               Masuk ke SAJI
             </h1>
