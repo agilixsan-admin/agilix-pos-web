@@ -5,6 +5,7 @@ import type {
   PackagingItem,
   PackagingCategory,
   Supplier,
+  SupplierPayload,
   StockMovement,
   StockAdjustment,
   Purchase,
@@ -254,7 +255,7 @@ export const inventoryService = {
     return res.data?.data || res.data;
   },
 
-  updateSupplier: async (id: string, data: Partial<Supplier>): Promise<Supplier> => {
+  updateSupplier: async (id: string, data: SupplierPayload): Promise<Supplier> => {
     const res = await httpClient.put(`/suppliers/${id}`, data);
     return res.data?.data || res.data;
   },

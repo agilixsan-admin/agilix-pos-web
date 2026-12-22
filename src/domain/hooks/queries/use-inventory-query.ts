@@ -6,6 +6,7 @@ import type {
   PackagingItem,
   PackagingCategory,
   Supplier,
+  SupplierPayload,
   Purchase,
   PurchasePayment,
   CreatePurchasePaymentPayload,
@@ -296,7 +297,7 @@ export function useCreateSupplierMutation() {
 export function useUpdateSupplierMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<Supplier> }) =>
+    mutationFn: ({ id, data }: { id: string; data: SupplierPayload }) =>
       inventoryService.updateSupplier(id, data),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: inventoryKeys.suppliers() });

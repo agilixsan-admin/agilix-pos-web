@@ -1,5 +1,5 @@
 import { httpClient } from './http-client';
-import type { Outlet } from '@model/Auth';
+import type { Outlet, OutletPayload } from '@model/Auth';
 import type {
   Table,
   Role,
@@ -51,12 +51,12 @@ export const settingsService = {
     );
   },
 
-  createOutlet: async (outletData: Partial<Outlet>): Promise<Outlet> => {
+  createOutlet: async (outletData: OutletPayload): Promise<Outlet> => {
     const res = await httpClient.post('/outlets', outletData);
     return res.data?.data || res.data;
   },
 
-  updateOutlet: async (id: string, outletData: Partial<Outlet>): Promise<Outlet> => {
+  updateOutlet: async (id: string, outletData: OutletPayload): Promise<Outlet> => {
     const res = await httpClient.put(`/outlets/${id}`, outletData);
     return res.data?.data || res.data;
   },

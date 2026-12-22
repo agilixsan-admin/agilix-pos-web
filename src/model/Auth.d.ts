@@ -47,6 +47,16 @@ export interface LoginResponse {
   outlets: Outlet[];
 }
 
+/** Create/update payload for outlets. `null` clears an optional field. */
+export interface OutletPayload {
+  name?: string;
+  code?: string;
+  address?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  status?: 'ACTIVE' | 'INACTIVE';
+}
+
 export interface AuthState {
   user: User | null;
   tenant: Tenant | null;

@@ -77,6 +77,9 @@ export interface PackagingItem {
   stocks?: { outletId: string; quantity: number }[];
 }
 
+/** Supplier create/update payload. `null` clears an optional field on update. */
+export type SupplierPayload = { [K in keyof Supplier]?: Supplier[K] | null };
+
 export interface Supplier {
   id: string;
   tenantId?: string;

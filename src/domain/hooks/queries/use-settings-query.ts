@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { settingsService } from '@domain/services/settings-service';
-import type { Outlet } from '@model/Auth';
+import type { OutletPayload } from '@model/Auth';
 import type {
   Table,
   Role,
@@ -115,7 +115,7 @@ export function useAuditLogs(params?: {
 export function useCreateOutletMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: Partial<Outlet>) => settingsService.createOutlet(data),
+    mutationFn: (data: OutletPayload) => settingsService.createOutlet(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: settingsKeys.outlets() });
       queryClient.invalidateQueries({ queryKey: ['settings', 'outlets', 'quota'] });
@@ -126,7 +126,7 @@ export function useCreateOutletMutation() {
 export function useUpdateOutletMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<Outlet> }) =>
+    mutationFn: ({ id, data }: { id: string; data: OutletPayload }) =>
       settingsService.updateOutlet(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: settingsKeys.outlets() });

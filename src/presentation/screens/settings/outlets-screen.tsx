@@ -10,7 +10,7 @@ import {
   useAccess,
 } from '@domain/hooks';
 import { useAuthStore } from '@domain/state/auth-store';
-import { getEmailError } from '@domain/utils/validators';
+import { getEmailError, normalizeEmail } from '@domain/utils/validators';
 import {
   Building2,
   Save,
@@ -129,8 +129,10 @@ export const OutletsScreen: React.FC = () => {
         id: selectedOutletId,
         data: {
           name: formData.name.trim(),
-          address: formData.address.trim() || undefined,
-          phone: formData.phone.trim() || undefined,
+          // null clears the field on the backend
+          address: formData.address.trim() || null,
+          phone: formData.phone.trim() || null,
+          email: normalizeEmail(formData.email) || null,
         },
       });
 
@@ -141,6 +143,7 @@ export const OutletsScreen: React.FC = () => {
           name: formData.name.trim(),
           address: formData.address.trim() || undefined,
           phone: formData.phone.trim() || undefined,
+          email: normalizeEmail(formData.email) || undefined,
         });
       }
 
@@ -164,6 +167,7 @@ export const OutletsScreen: React.FC = () => {
         name: newOutletData.name.trim(),
         address: newOutletData.address.trim() || undefined,
         phone: newOutletData.phone.trim() || undefined,
+        email: normalizeEmail(newOutletData.email) || undefined,
       });
 
       setIsAddModalOpen(false);
