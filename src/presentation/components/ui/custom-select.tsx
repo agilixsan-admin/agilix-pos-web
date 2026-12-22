@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Utensils, Building2, ChevronDown, Check, Lock } from 'lucide-react';
+import { Utensils, ChevronDown, Check, Lock } from 'lucide-react';
 import type { Table } from '@model/Settings';
 import type { Outlet } from '@model/Auth';
 import { useFloatingPortal } from './use-floating-portal';

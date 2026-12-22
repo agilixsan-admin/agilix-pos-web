@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Lock, Eye, EyeOff, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Modal } from './modal';
 import { Button } from './button';
-import { toast } from './toast';
+import { toast } from './toast-store';
 import { authService } from '@domain/services/auth-service';
 import { PASSWORD_POLICY_MESSAGE, isValidPassword } from '@domain/utils/validators';
 import { PasswordChecklist } from './password-checklist';

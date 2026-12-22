@@ -21,19 +21,11 @@ import {
   Coffee,
   Wheat,
   Box,
-  Sparkles,
-  Loader2,
   Upload,
-  Image as ImageIcon,
   X,
 } from 'lucide-react';
 import {
   Button,
-  Badge,
-  Card,
-  FormInput,
-  FormSelect,
-  FormTextarea,
   LoadingState,
   CustomSelect,
   toast,
@@ -214,9 +206,6 @@ export const ProductCreateWizardScreen: React.FC = () => {
     setImageRemoved(true);
   };
 
-  // Set default category when categories load (only for create mode)
-  const selectedCatId = categoryId || (categories.length > 0 ? categories[0].id : '');
-
   // Variant Helpers
   const addVariant = () => {
     const newId = `var-${Date.now()}`;
@@ -240,7 +229,7 @@ export const ProductCreateWizardScreen: React.FC = () => {
     setActiveVariantId(remaining[0].id);
   };
 
-  const updateVariantField = (id: string, field: keyof VariantFormItem, value: any) => {
+  const updateVariantField = (id: string, field: keyof VariantFormItem, value: VariantFormItem[keyof VariantFormItem]) => {
     setVariants(variants.map((v) => (v.id === id ? { ...v, [field]: value } : v)));
   };
 

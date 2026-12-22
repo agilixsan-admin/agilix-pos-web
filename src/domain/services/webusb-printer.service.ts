@@ -199,7 +199,7 @@ class WebUsbPrinterService {
       device = await navUsb.requestDevice({ filters: [] });
     } catch (err: unknown) {
       if ((err as Error)?.name === 'NotFoundError') {
-        throw new Error('Pemilihan printer USB dibatalkan.');
+        throw new Error('Pemilihan printer USB dibatalkan.', { cause: err });
       }
       throw err;
     }
@@ -283,7 +283,8 @@ class WebUsbPrinterService {
       const errMsg = (err as Error)?.message || '';
       if (errMsg.includes('Access denied') || errMsg.includes('SecurityError')) {
         throw new Error(
-          'Akses USB ditolak oleh sistem operasi. Jika menggunakan Windows, pastikan printer tidak sedang dikunci oleh driver eksklusif spooler.'
+          'Akses USB ditolak oleh sistem operasi. Jika menggunakan Windows, pastikan printer tidak sedang dikunci oleh driver eksklusif spooler.',
+          { cause: err }
         );
       }
       throw err;

@@ -61,7 +61,7 @@ export const CategoriesScreen: React.FC = () => {
       }
       toast.success(editingCategory ? 'Kategori berhasil diperbarui.' : 'Kategori berhasil dibuat.');
       setIsModalOpen(false);
-    } catch (err: unknown) {
+    } catch {
       toast.error('Gagal menyimpan kategori.');
     }
   };
@@ -77,7 +77,7 @@ export const CategoriesScreen: React.FC = () => {
     try {
       await deleteCategoryMutation.mutateAsync(id);
       toast.success('Kategori berhasil dihapus.');
-    } catch (err: unknown) {
+    } catch {
       toast.error('Gagal menghapus kategori.');
     }
   };

@@ -7,11 +7,8 @@ import {
   Delete,
   ArrowRight,
   AlertCircle,
-  Clock,
   RotateCw,
   Receipt,
-  Utensils,
-  ShoppingBag,
   Tag,
 } from 'lucide-react';
 import { Button, Modal, Badge } from '@presentation/components/ui';

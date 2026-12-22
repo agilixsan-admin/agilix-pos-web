@@ -8,7 +8,6 @@ import type {
   QueryOrderParams,
   PaginatedOrderResult,
   PaymentMethod,
-  PaymentInfo,
 } from '@model/Order';
 import type { Table } from '@model/Settings';
 
@@ -253,7 +252,6 @@ export const posService = {
         for (const job of dispatchData.printJobs) {
           if (job.status === 'READY_TO_PRINT' && job.escposPayload) {
             try {
-              console.log(`[Printer] Mencetak tiket pesanan stasiun ${job.station} (${job.printerName})...`);
               await printerStore.printRaw(job.escposPayload);
               // Berikan jeda 350ms antar tiket agar buffer printer tidak overflow
               await new Promise((resolve) => setTimeout(resolve, 350));

@@ -5,18 +5,13 @@ import {
   ClipboardCheck,
   CheckCircle2,
   AlertTriangle,
-  FileText,
   Boxes,
-  Layers,
-  ArrowRight,
   AlertCircle,
-  HelpCircle,
 } from 'lucide-react';
 import {
   useStockOpnameDetail,
   useFinalizeStockOpnameMutation,
 } from '@domain/hooks';
-import type { StockOpnameItem } from '@model/Inventory';
 import {
   Card,
   Badge,
@@ -27,6 +22,7 @@ import {
   EmptyState,
   Modal,
 } from '@presentation/components/ui';
+import type { ApiErrorLike } from '@model/Api';
 
 export const OpnameReviewScreen: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -189,9 +185,10 @@ export const OpnameReviewScreen: React.FC = () => {
       });
       setIsFinalizeModalOpen(false);
       navigate(`/inventory/opname/${id}`);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const apiErr = err as ApiErrorLike | null | undefined;
       setErrorMessage(
-        err?.response?.data?.message || err?.message || 'Gagal melakukan finalisasi stock opname'
+        apiErr?.response?.data?.message || apiErr?.message || 'Gagal melakukan finalisasi stock opname'
       );
     }
   };

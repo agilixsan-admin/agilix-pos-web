@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { ArrowUpRight, Camera, Upload, Trash2, ShieldAlert, Image as ImageIcon } from 'lucide-react';
+import { ArrowUpRight, Camera, Trash2, ShieldAlert } from 'lucide-react';
 import { Modal, Button, FormField, toast, CustomSelect, RupiahInput } from '@presentation/components/ui';
 import { usePettyCashMutation } from '@domain/hooks/queries';
 import { shiftService } from '@domain/services/shift-service';

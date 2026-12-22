@@ -2,9 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   ArrowLeft,
-  Shield,
   Save,
-  CheckCircle2,
   AlertCircle,
   Building,
   CheckSquare,
@@ -13,21 +11,19 @@ import {
 } from 'lucide-react';
 import {
   useRoleDetail,
-  useOutlets,
   usePermissionsCatalog,
   useUpdateRoleMutation,
 } from '@domain/hooks';
 import type { PermissionGroup } from '@model/Settings';
 import {
   Card,
-  Badge,
   Button,
   FormInput,
-  FormSelect,
   FormTextarea,
   LoadingState,
   EmptyState,
 } from '@presentation/components/ui';
+import type { ApiErrorLike } from '@model/Api';
 
 // Fallback Permission Catalog
 const DEFAULT_PERMISSION_GROUPS: PermissionGroup[] = [
@@ -139,7 +135,6 @@ export const RoleEditScreen: React.FC = () => {
 
   // Queries
   const { data: role, isLoading, error } = useRoleDetail(id);
-  const { data: outlets = [] } = useOutlets();
   const { data: catalogGroups = [] } = usePermissionsCatalog();
 
   // Active Groups
@@ -240,9 +235,10 @@ export const RoleEditScreen: React.FC = () => {
       });
 
       navigate(`/settings/roles/${id}`);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const apiErr = err as ApiErrorLike | null | undefined;
       setFormError(
-        err?.response?.data?.message || err?.message || 'Gagal memperbarui data role'
+        apiErr?.response?.data?.message || apiErr?.message || 'Gagal memperbarui data role'
       );
     }
   };

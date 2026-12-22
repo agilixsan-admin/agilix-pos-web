@@ -10,12 +10,9 @@ import {
   DollarSign,
   ArrowUpRight,
   ArrowDownLeft,
-  Calendar,
-  CheckCircle2,
   PiggyBank,
   Trash2,
 } from 'lucide-react';
-import { useAuthStore } from '@domain/state/auth-store';
 import { useOutlets } from '@domain/hooks';
 import {
   useFinancialAccounts,
@@ -40,10 +37,9 @@ import {
   confirmDialog,
   RupiahInput,
 } from '@presentation/components/ui';
-import type { FinancialAccount, FinancialAccountType, CapitalTransactionType } from '@model/Finance';
+import type { FinancialAccountType, CapitalTransactionType } from '@model/Finance';
 
 export const AccountsScreen: React.FC = () => {
-  const currentOutlet = useAuthStore((state) => state.currentOutlet);
   const { data: outlets = [] } = useOutlets();
   const [selectedOutletId, setSelectedOutletId] = useState<string>('ALL');
 

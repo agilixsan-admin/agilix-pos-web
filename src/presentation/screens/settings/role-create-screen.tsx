@@ -2,39 +2,24 @@ import React, { useState, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   ArrowLeft,
-  Shield,
   CheckCircle2,
   AlertCircle,
   Building,
   CheckSquare,
   Square,
-  ChevronDown,
-  ChevronUp,
-  LayoutDashboard,
-  Utensils,
-  Boxes,
-  ShoppingBag,
-  Receipt,
-  BarChart3,
-  Settings,
-  Layers,
 } from 'lucide-react';
-import { useAuthStore } from '@domain/state/auth-store';
 import {
-  useOutlets,
   usePermissionsCatalog,
   useCreateRoleMutation,
 } from '@domain/hooks';
 import type { PermissionGroup } from '@model/Settings';
 import {
   Card,
-  Badge,
   Button,
   FormInput,
-  FormSelect,
   FormTextarea,
-  LoadingState,
 } from '@presentation/components/ui';
+import type { ApiErrorLike } from '@model/Api';
 
 // Fallback Permission Groups if backend permissions catalog is still loading
 const DEFAULT_PERMISSION_GROUPS: PermissionGroup[] = [
@@ -142,11 +127,9 @@ const DEFAULT_PERMISSION_GROUPS: PermissionGroup[] = [
 
 export const RoleCreateScreen: React.FC = () => {
   const navigate = useNavigate();
-  const currentOutlet = useAuthStore((state) => state.currentOutlet);
 
   // Queries
-  const { data: outlets = [] } = useOutlets();
-  const { data: catalogGroups = [], isLoading: loadingCatalog } = usePermissionsCatalog();
+  const { data: catalogGroups = [], } = usePermissionsCatalog();
 
   // Active Groups (Backend Catalog with fallback)
   const permissionGroups: PermissionGroup[] = useMemo(() => {
@@ -240,9 +223,10 @@ export const RoleCreateScreen: React.FC = () => {
 
       const result = await createRoleMutation.mutateAsync(payload);
       navigate(`/settings/roles/${result.id}`);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const apiErr = err as ApiErrorLike | null | undefined;
       setFormError(
-        err?.response?.data?.message || err?.message || 'Gagal membuat role baru'
+        apiErr?.response?.data?.message || apiErr?.message || 'Gagal membuat role baru'
       );
     }
   };

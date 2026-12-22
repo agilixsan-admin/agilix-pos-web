@@ -12,7 +12,6 @@ import {
   ShoppingBag,
   User,
   Coffee,
-  CheckCircle2,
   Banknote,
   QrCode,
   Tag,
@@ -21,7 +20,7 @@ import {
   Store,
   Ban,
 } from 'lucide-react';
-import { Button, Badge, Card } from '@presentation/components/ui';
+import { Button, Badge } from '@presentation/components/ui';
 
 interface TransactionDetailViewProps {
   order: Order;

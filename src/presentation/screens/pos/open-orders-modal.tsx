@@ -3,7 +3,7 @@ import type { Order } from '@model/Order';
 import { posService } from '@domain/services/pos-service';
 import { useAuthStore } from '@domain/state/auth-store';
 import { useCartStore } from '@domain/state/cart-store';
-import { Clock, PlusCircle, CreditCard, RefreshCw, Ban, Printer } from 'lucide-react';
+import { Clock, PlusCircle, CreditCard, Ban, Printer } from 'lucide-react';
 import {
   Button,
   Badge,
@@ -38,7 +38,7 @@ export const OpenOrdersModal: React.FC<OpenOrdersModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [dispatchingOrderId, setDispatchingOrderId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [, setError] = useState<string | null>(null);
   const [voidTarget, setVoidTarget] = useState<{ orderId: string; itemId: string; name: string } | null>(null);
 
   const fetchOrders = async () => {
@@ -47,7 +47,7 @@ export const OpenOrdersModal: React.FC<OpenOrdersModalProps> = ({
     try {
       const data = await posService.getOpenOrders(currentOutlet?.id);
       setOpenOrders(data);
-    } catch (err: unknown) {
+    } catch {
       setError('Gagal memuat pesanan aktif.');
     } finally {
       setLoading(false);

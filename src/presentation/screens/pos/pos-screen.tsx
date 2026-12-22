@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import type { Product, Variant } from '@model/Product';
 import type { Table } from '@model/Settings';
-import type { Order, OrderType, OrderItem } from '@model/Order';
+import type { Order, OrderType } from '@model/Order';
 import type { PosShift } from '@model/Shift';
 import { posService } from '@domain/services/pos-service';
 import { useAuthStore } from '@domain/state/auth-store';
@@ -41,12 +41,9 @@ import {
   Edit2,
   Coffee,
   ArrowLeft,
-  Search,
-  Receipt,
   ArrowUpRight,
   Lock,
   Banknote,
-  LayoutGrid,
   Building2,
   Send,
   X,
@@ -55,7 +52,6 @@ import {
 } from 'lucide-react';
 import {
   Button,
-  Badge,
   SearchInput,
   LoadingState,
   EmptyState,
@@ -97,10 +93,8 @@ export const PosScreen: React.FC = () => {
     items: cartItems,
     orderType,
     tableId,
-    tableName,
     customerName,
     discountId,
-    discountName,
     discountAmount,
     taxPercent,
     taxName,
@@ -113,7 +107,6 @@ export const PosScreen: React.FC = () => {
     setOrderType,
     setTable,
     setCustomerName,
-    setDiscount,
     setTax,
     setServicePercent,
     clearCart,

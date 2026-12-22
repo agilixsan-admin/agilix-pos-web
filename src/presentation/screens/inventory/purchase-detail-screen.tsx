@@ -6,21 +6,14 @@ import {
   Trash2,
   CheckCircle2,
   AlertCircle,
-  Clock,
-  Building2,
-  Calendar,
-  User,
   Store,
   PackageCheck,
   FileText,
-  Boxes,
-  Layers,
   Sparkles,
   CreditCard,
   Wallet,
   Receipt,
   History,
-  CheckCheck,
 } from 'lucide-react';
 import {
   usePurchaseDetail,
@@ -36,7 +29,6 @@ import {
   Button,
   Badge,
   Modal,
-  FormInput,
   FormTextarea,
   EmptyState,
   LoadingState,
@@ -44,7 +36,8 @@ import {
   FormDatePicker,
   RupiahInput,
 } from '@presentation/components/ui';
-import { toast } from '@presentation/components/ui/toast';
+import { toast } from '@presentation/components/ui/toast-store';
+import type { ApiErrorLike } from '@model/Api';
 
 export const PurchaseDetailScreen: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -202,8 +195,9 @@ export const PurchaseDetailScreen: React.FC = () => {
       });
       setIsReceiveModalOpen(false);
       refetch();
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || err?.message || 'Gagal menerima pesanan');
+    } catch (err: unknown) {
+      const apiErr = err as ApiErrorLike | null | undefined;
+      toast.error(apiErr?.response?.data?.message || apiErr?.message || 'Gagal menerima pesanan');
     }
   };
 
@@ -235,9 +229,10 @@ export const PurchaseDetailScreen: React.FC = () => {
       setIsPaymentModalOpen(false);
       refetch();
       refetchPayments();
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const apiErr = err as ApiErrorLike | null | undefined;
       toast.error(
-        err?.response?.data?.message || err?.message || 'Gagal mencatat pembayaran hutang'
+        apiErr?.response?.data?.message || apiErr?.message || 'Gagal mencatat pembayaran hutang'
       );
     }
   };
@@ -249,8 +244,9 @@ export const PurchaseDetailScreen: React.FC = () => {
       await deleteMutation.mutateAsync(id);
       setIsCancelConfirmOpen(false);
       navigate('/inventory/purchases');
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || err?.message || 'Gagal membatalkan pembelian');
+    } catch (err: unknown) {
+      const apiErr = err as ApiErrorLike | null | undefined;
+      toast.error(apiErr?.response?.data?.message || apiErr?.message || 'Gagal membatalkan pembelian');
     }
   };
 

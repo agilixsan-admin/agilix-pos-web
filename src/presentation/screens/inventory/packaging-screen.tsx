@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import type { PackagingItem, PackagingCategory } from '@model/Inventory';
+import type { PackagingCategory } from '@model/Inventory';
 import { useAuthStore } from '@domain/state/auth-store';
 import {
   usePackagingItems,
@@ -20,7 +20,6 @@ import {
   FolderTree,
   ChevronLeft,
   ChevronRight,
-  Package,
 } from 'lucide-react';
 import {
   Button,

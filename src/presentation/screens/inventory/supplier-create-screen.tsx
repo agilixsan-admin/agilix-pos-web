@@ -3,13 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useCreateSupplierMutation } from '@domain/hooks';
 import {
   ArrowLeft,
-  Truck,
   Sparkles,
-  Phone,
-  Mail,
-  MapPin,
-  FileText,
-  User,
 } from 'lucide-react';
 import {
   Button,

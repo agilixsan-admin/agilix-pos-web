@@ -102,10 +102,6 @@ export const UserDetailScreen: React.FC = () => {
 
   const isActive = user.status === 'ACTIVE';
   const roleName = user.role?.name || (user.isSuperAdmin ? 'Super Admin' : 'Staff');
-  const outletName = user.isSuperAdmin
-    ? 'Semua Outlet (Full Access)'
-    : user.outlet?.name || 'Belum Ditugaskan';
-
   const getInitials = (name: string) => {
     const parts = name.trim().split(' ');
     if (parts.length >= 2) {

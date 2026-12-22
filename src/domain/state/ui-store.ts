@@ -23,7 +23,9 @@ if (typeof window !== 'undefined') {
         localStorage.setItem('agilix-pos-ui-storage', JSON.stringify(parsed));
       }
     }
-  } catch {}
+  } catch {
+    // Ignore malformed persisted UI state; defaults will be used.
+  }
 }
 
 export const useUiStore = create<UiStoreState>()(

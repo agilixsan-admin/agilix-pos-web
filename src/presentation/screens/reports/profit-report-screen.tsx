@@ -6,7 +6,6 @@ import {
   Calendar,
   Store,
   Package,
-  Percent,
 } from 'lucide-react';
 import { useAuthStore } from '@domain/state/auth-store';
 import { useOutlets, useSalesReport } from '@domain/hooks';

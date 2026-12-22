@@ -4,12 +4,8 @@ import {
   ArrowLeft,
   Plus,
   Trash2,
-  Building2,
-  Calendar,
   AlertCircle,
-  FileText,
   Boxes,
-  CheckCircle2,
   Store,
 } from 'lucide-react';
 import { useAuthStore } from '@domain/state/auth-store';
@@ -26,12 +22,12 @@ import {
   FormInput,
   FormSelect,
   FormTextarea,
-  Badge,
   CustomSelect,
   FormDatePicker,
   toast,
   RupiahInput,
 } from '@presentation/components/ui';
+import type { ApiErrorLike } from '@model/Api';
 
 interface PurchaseFormItem {
   tempId: string;
@@ -169,7 +165,7 @@ export const PurchaseCreateScreen: React.FC = () => {
       items.map((item) => {
         if (item.tempId !== tempId) return item;
 
-        let selected: any = null;
+        let selected: any;
         if (item.itemType === 'RAW_MATERIAL') {
           selected = rawMaterials.find((m) => m.id === selectedId);
         } else {
@@ -276,9 +272,10 @@ export const PurchaseCreateScreen: React.FC = () => {
       const result = await createPurchaseMutation.mutateAsync(payload);
       toast.success('Purchase order berhasil dibuat.');
       navigate(`/inventory/purchases/${result.id}?outletId=${effectiveOutletId}`);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const apiErr = err as ApiErrorLike | null | undefined;
       const errorMsg =
-        err?.response?.data?.message || err?.message || 'Gagal membuat purchase order';
+        apiErr?.response?.data?.message || apiErr?.message || 'Gagal membuat purchase order';
       toast.error(errorMsg);
     }
   };
@@ -457,7 +454,7 @@ export const PurchaseCreateScreen: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {items.map((item, index) => {
+                    {items.map((item) => {
                       const availableOptions =
                         item.itemType === 'RAW_MATERIAL' ? rawMaterials : packagingItems;
 

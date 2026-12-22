@@ -21,7 +21,6 @@ import {
   Search,
   Check,
   Store,
-  Layers,
   Percent,
   ShieldCheck,
   Lock,

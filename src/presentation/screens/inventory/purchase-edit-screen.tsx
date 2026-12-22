@@ -30,6 +30,7 @@ import {
   toast,
   RupiahInput,
 } from '@presentation/components/ui';
+import type { ApiErrorLike } from '@model/Api';
 
 interface PurchaseFormItem {
   tempId: string;
@@ -189,7 +190,7 @@ export const PurchaseEditScreen: React.FC = () => {
       items.map((item) => {
         if (item.tempId !== tempId) return item;
 
-        let selected: any = null;
+        let selected: any;
         if (item.itemType === 'RAW_MATERIAL') {
           selected = rawMaterials.find((m) => m.id === selectedId);
         } else {
@@ -291,9 +292,10 @@ export const PurchaseEditScreen: React.FC = () => {
       toast.success('Purchase order berhasil diperbarui.');
       const returnUrl = `/inventory/purchases/${id}${targetOutletId ? `?outletId=${targetOutletId}` : ''}`;
       navigate(returnUrl);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const apiErr = err as ApiErrorLike | null | undefined;
       const errorMsg =
-        err?.response?.data?.message || err?.message || 'Gagal memperbarui purchase order';
+        apiErr?.response?.data?.message || apiErr?.message || 'Gagal memperbarui purchase order';
       toast.error(errorMsg);
     }
   };

@@ -2,18 +2,13 @@ import React, { useState, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   ArrowLeft,
-  Shield,
   Edit2,
   Trash2,
   Building,
   Users,
   CheckCircle2,
-  Clock,
   AlertCircle,
   AlertTriangle,
-  Lock,
-  UserCheck,
-  ExternalLink,
 } from 'lucide-react';
 import {
   useRoleDetail,
@@ -30,6 +25,7 @@ import {
   EmptyState,
   Modal,
 } from '@presentation/components/ui';
+import type { ApiErrorLike } from '@model/Api';
 
 // Fallback Permission Catalog
 const DEFAULT_PERMISSION_GROUPS: PermissionGroup[] = [
@@ -143,7 +139,7 @@ export const RoleDetailScreen: React.FC = () => {
   const { data: role, isLoading, error } = useRoleDetail(id);
   const { data: catalogGroups = [] } = usePermissionsCatalog();
   const { data: usersResponse } = useUsers();
-  const allUsers = usersResponse?.data || [];
+  const allUsers = useMemo(() => usersResponse?.data || [], [usersResponse]);
 
   // Mutations
   const deleteRoleMutation = useDeleteRoleMutation();
@@ -190,9 +186,10 @@ export const RoleDetailScreen: React.FC = () => {
       await deleteRoleMutation.mutateAsync(id);
       setIsDeleteModalOpen(false);
       navigate('/settings/roles');
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const apiErr = err as ApiErrorLike | null | undefined;
       setDeleteErrorMessage(
-        err?.response?.data?.message || err?.message || 'Gagal menghapus role'
+        apiErr?.response?.data?.message || apiErr?.message || 'Gagal menghapus role'
       );
     }
   };

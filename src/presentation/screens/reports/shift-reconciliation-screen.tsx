@@ -2,20 +2,13 @@ import React, { useState } from 'react';
 import {
   Clock,
   Printer,
-  Calendar,
-  Building2,
-  CheckCircle2,
-  XCircle,
-  AlertTriangle,
   Receipt,
-  User,
   Eye,
   DollarSign,
   ArrowUpRight,
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
-import { useAuthStore } from '@domain/state/auth-store';
 import { useOutlets } from '@domain/hooks';
 import { useShiftReconciliationReport } from '@domain/hooks/queries';
 import {
@@ -30,7 +23,6 @@ import {
 import type { ShiftReconciliationItem } from '@domain/services/report-service';
 
 export const ShiftReconciliationScreen: React.FC = () => {
-  const currentOutlet = useAuthStore((state) => state.currentOutlet);
   const { data: outlets = [] } = useOutlets();
   const [selectedOutletId, setSelectedOutletId] = useState<string>('ALL');
 

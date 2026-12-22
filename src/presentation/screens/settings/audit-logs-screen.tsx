@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { AuditLogItem } from '@model/Settings';
 import { useAuditLogs, useDebounce } from '@domain/hooks';
-import { ShieldAlert, Eye, Calendar, User } from 'lucide-react';
+import { ShieldAlert, Eye } from 'lucide-react';
 import {
   Button,
   Badge,
@@ -13,7 +13,7 @@ import {
 } from '@presentation/components/ui';
 
 export const AuditLogsScreen: React.FC = () => {
-  const [selectedAction, setSelectedAction] = useState('ALL');
+  const [selectedAction] = useState('ALL');
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search, 200);
   const [selectedLog, setSelectedLog] = useState<AuditLogItem | null>(null);

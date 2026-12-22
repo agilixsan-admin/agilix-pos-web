@@ -5,14 +5,11 @@ import {
   Plus,
   ArrowUpRight,
   ArrowDownLeft,
-  Calendar,
   Eye,
   FileText,
-  AlertTriangle,
   TrendingDown,
   ChevronLeft,
   ChevronRight,
-  Filter,
   Store,
 } from 'lucide-react';
 import { useAuthStore } from '@domain/state/auth-store';
@@ -24,7 +21,6 @@ import {
   Button,
   SearchInput,
   FormSelect,
-  FormInput,
   KpiCard,
   EmptyState,
   LoadingState,

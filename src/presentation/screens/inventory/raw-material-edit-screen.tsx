@@ -56,7 +56,7 @@ export const RawMaterialEditScreen: React.FC = () => {
       setCategoryId(
         item.categoryId ||
           (typeof item.category === 'object' && item.category
-            ? (item.category as any).id
+            ? item.category.id
             : '')
       );
       setDescription(item.description || '');

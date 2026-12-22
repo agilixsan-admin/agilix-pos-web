@@ -2,16 +2,11 @@ import React from 'react';
 import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
-  SlidersHorizontal,
   ArrowUpRight,
   ArrowDownLeft,
-  Calendar,
-  Layers,
-  Boxes,
   Clock,
   User,
   AlertCircle,
-  CheckCircle2,
   FileText,
   Printer,
   ExternalLink,
@@ -47,20 +42,6 @@ export const AdjustmentDetailScreen: React.FC = () => {
         year: 'numeric',
         hour: '2-digit',
         minute: '2-digit',
-      });
-    } catch {
-      return dateString;
-    }
-  };
-
-  const formatDate = (dateString?: string | null) => {
-    if (!dateString) return '-';
-    try {
-      const d = new Date(dateString);
-      return d.toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
       });
     } catch {
       return dateString;

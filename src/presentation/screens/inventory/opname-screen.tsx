@@ -3,12 +3,10 @@ import { useNavigate, Link } from 'react-router-dom';
 import {
   ClipboardCheck,
   Plus,
-  Calendar,
   Eye,
   FileText,
   Clock,
   CheckCircle2,
-  AlertTriangle,
   XCircle,
   PlayCircle,
   ChevronLeft,
@@ -24,7 +22,6 @@ import {
   Button,
   SearchInput,
   FormSelect,
-  FormInput,
   KpiCard,
   EmptyState,
   LoadingState,
@@ -49,7 +46,7 @@ export const OpnameScreen: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [startDateFilter, setStartDateFilter] = useState<string>('');
-  const [endDateFilter, setEndDateFilter] = useState<string>('');
+  const [endDateFilter] = useState<string>('');
   const [page, setPage] = useState<number>(1);
   const limit = 10;
 
@@ -68,7 +65,7 @@ export const OpnameScreen: React.FC = () => {
 
   const { data: opnameData, isLoading } = useStockOpnames(queryParams);
 
-  const opnames = opnameData?.data || [];
+  const opnames = useMemo(() => opnameData?.data || [], [opnameData]);
   const meta = opnameData?.meta || {
     page: 1,
     limit: 10,

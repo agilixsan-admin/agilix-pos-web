@@ -3,16 +3,12 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   ArrowLeft,
   ClipboardCheck,
-  Search,
   Save,
   CheckCircle2,
   AlertTriangle,
   XCircle,
-  Clock,
   ArrowRight,
   AlertCircle,
-  FileText,
-  RotateCcw,
   Store,
 } from 'lucide-react';
 import {
@@ -20,14 +16,12 @@ import {
   useUpdateStockOpnameCountsMutation,
   useCancelStockOpnameMutation,
 } from '@domain/hooks';
-import type { StockOpnameItem, StockOpnameItemStatus } from '@model/Inventory';
 import {
   Card,
   Badge,
   Button,
   SearchInput,
   FormSelect,
-  FormInput,
   LoadingState,
   EmptyState,
   Modal,
@@ -426,7 +420,7 @@ export const OpnameCountScreen: React.FC = () => {
           <div>
             <FormSelect
               value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value as any)}
+              onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)}
             >
               <option value="ALL">Semua Jenis Item</option>
               <option value="RAW_MATERIAL">Bahan Baku Saja</option>
@@ -437,7 +431,7 @@ export const OpnameCountScreen: React.FC = () => {
           <div>
             <FormSelect
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as any)}
+              onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
             >
               <option value="ALL">Semua Status Hitung</option>
               <option value="UNCOUNTED">Belum Dihitung</option>

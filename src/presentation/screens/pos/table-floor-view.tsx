@@ -11,7 +11,6 @@ import {
   Search,
   Coffee,
   Layers,
-  Building2,
   ArrowUpRight,
   Lock,
   Banknote,

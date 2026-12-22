@@ -30,13 +30,13 @@ export function useFloatingPortal({
   offset = 6,
   expectedHeight = 240,
 }: UseFloatingPortalOptions) {
-  const triggerRef = useRef<any>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const [coords, setCoords] = useState<FloatingCoords | null>(null);
 
   const updateCoords = useCallback(() => {
     if (!triggerRef.current) return;
-    const rect = (triggerRef.current as HTMLElement).getBoundingClientRect();
+    const rect = triggerRef.current.getBoundingClientRect();
 
     // If trigger element has scrolled completely off screen, close popover
     if (rect.bottom < 0 || rect.top > window.innerHeight) {

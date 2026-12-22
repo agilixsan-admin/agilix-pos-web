@@ -2,13 +2,9 @@ import React, { useState } from 'react';
 import {
   Layers,
   Plus,
-  Building2,
   Calendar,
   DollarSign,
   TrendingDown,
-  CheckCircle2,
-  AlertCircle,
-  Archive,
   Info,
 } from 'lucide-react';
 import { useAuthStore } from '@domain/state/auth-store';
@@ -400,7 +396,7 @@ export const AssetsScreen: React.FC = () => {
             <FormField label="Kategori Aset" required>
               <CustomSelect
                 value={category}
-                onChange={(val) => setCategory(val as any)}
+                onChange={(val) => setCategory(val as string)}
                 options={ASSET_CATEGORIES.map((c) => ({ value: c, label: c }))}
               />
             </FormField>

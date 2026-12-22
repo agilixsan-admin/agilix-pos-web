@@ -8,7 +8,6 @@ import {
 } from '@domain/hooks';
 import {
   ArrowLeft,
-  Box,
   Plus,
   Sparkles,
   Lock,

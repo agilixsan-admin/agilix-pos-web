@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import type { Supplier } from '@model/Inventory';
 import {
   useSuppliers,
   useDeleteSupplierMutation,
@@ -16,7 +15,6 @@ import {
   ChevronRight,
   Phone,
   Mail,
-  UserCheck,
 } from 'lucide-react';
 import {
   Button,

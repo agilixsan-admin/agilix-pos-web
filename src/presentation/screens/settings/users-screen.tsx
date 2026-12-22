@@ -308,10 +308,6 @@ export const UsersScreen: React.FC = () => {
                 users.map((u) => {
                   const isActive = u.status === 'ACTIVE';
                   const roleName = u.role?.name || (u.isSuperAdmin ? 'Super Admin' : 'Staff');
-                  const outletName = u.isSuperAdmin
-                    ? 'Semua Outlet'
-                    : u.outlet?.name || 'Belum Ditugaskan';
-
                   return (
                     <tr key={u.id} className="hover:bg-slate-50/70 transition-colors group">
                       {/* USER Column */}

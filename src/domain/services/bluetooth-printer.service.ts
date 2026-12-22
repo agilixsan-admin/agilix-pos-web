@@ -99,7 +99,6 @@ class BluetoothPrinterService {
     }
 
     try {
-      console.log('[WebBluetooth] Membuka jendela pemilih perangkat Bluetooth...');
       const navBluetooth = (navigator as unknown as {
         bluetooth: {
           requestDevice(options: {
@@ -114,8 +113,6 @@ class BluetoothPrinterService {
         optionalServices: PRINTER_SERVICES,
       });
 
-      console.log('[WebBluetooth] Perangkat dipilih:', device.name || 'Unnamed', 'ID:', device.id);
-
       if (!device || !device.gatt) {
         throw new Error('Perangkat Bluetooth tidak memiliki layanan GATT.');
       }
@@ -126,9 +123,7 @@ class BluetoothPrinterService {
         this.notifyStatus();
       });
 
-      console.log('[WebBluetooth] Menghubungkan ke GATT server...');
       const server = await device.gatt.connect();
-      console.log('[WebBluetooth] GATT Server terhubung! Mencari writable characteristic...');
 
       // Cari characteristic yang benar-benar memiliki izin tulis (write / writeWithoutResponse)
       let writableChar: BluetoothRemoteGATTCharacteristic | null = null;
@@ -137,7 +132,6 @@ class BluetoothPrinterService {
       for (const serviceUuid of PRINTER_SERVICES) {
         try {
           const service = await server.getPrimaryService(serviceUuid);
-          console.log('[WebBluetooth] Menemukan primary service:', serviceUuid);
           const chars = await service.getCharacteristics();
 
           // Prioritas 1: Karakteristik dengan izin writeWithoutResponse (tercepat dan paling stabil di thermal printer)
@@ -147,11 +141,9 @@ class BluetoothPrinterService {
 
           if (writeNoRespChar) {
             writableChar = writeNoRespChar;
-            console.log('[WebBluetooth] Memilih characteristic (writeWithoutResponse):', writableChar.uuid);
             break;
           } else if (writeChar) {
             writableChar = writeChar;
-            console.log('[WebBluetooth] Memilih characteristic (write):', writableChar.uuid);
             break;
           }
         } catch {
@@ -164,7 +156,6 @@ class BluetoothPrinterService {
       if (!writableChar) {
         try {
           const services = await server.getPrimaryServices();
-          console.log('[WebBluetooth] Mencari di semua primary services (total:', services.length, ')...');
           for (const s of services) {
             const chars = await s.getCharacteristics();
             const writeNoRespChar = chars.find((c) => c.properties?.writeWithoutResponse);
@@ -172,11 +163,9 @@ class BluetoothPrinterService {
 
             if (writeNoRespChar) {
               writableChar = writeNoRespChar;
-              console.log('[WebBluetooth] Menemukan fallback characteristic (writeWithoutResponse):', writableChar.uuid);
               break;
             } else if (writeChar) {
               writableChar = writeChar;
-              console.log('[WebBluetooth] Menemukan fallback characteristic (write):', writableChar.uuid);
               break;
             }
           }
@@ -192,7 +181,6 @@ class BluetoothPrinterService {
       this.device = device;
       this.characteristic = writableChar;
       this.notifyStatus();
-      console.log('[WebBluetooth] Printer Bluetooth siap digunakan!');
       return true;
     } catch (err: unknown) {
       this.device = null;
@@ -534,8 +522,6 @@ class BluetoothPrinterService {
       throw new Error('Printer Bluetooth belum terhubung. Silakan hubungkan printer terlebih dahulu.');
     }
 
-    console.log('[WebBluetooth] Mengirim raw ESC/POS ke printer:', data.length, 'bytes...');
-
     // Kirim data dalam ukuran chunk 20 bytes (standar aman BLE ATT MTU default untuk Android & printer thermal)
     const chunkSize = 20;
     const canWriteWithoutResp = Boolean(
@@ -553,7 +539,6 @@ class BluetoothPrinterService {
       // Delay 15ms per paket agar buffer mikrokontroler printer tidak overflow
       await new Promise((resolve) => setTimeout(resolve, 15));
     }
-    console.log('[WebBluetooth] Pengiriman data selesai!');
   }
 
   public async printReceipt(order: Order, options: PrintOptions = {}): Promise<void> {

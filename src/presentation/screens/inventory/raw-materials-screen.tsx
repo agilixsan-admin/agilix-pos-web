@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import type { RawMaterial, InventoryCategory } from '@model/Inventory';
+import type { InventoryCategory } from '@model/Inventory';
 import { useAuthStore } from '@domain/state/auth-store';
 import {
   useRawMaterials,
@@ -161,7 +161,7 @@ export const RawMaterialsScreen: React.FC = () => {
     const q = debouncedSearchMaterial.toLowerCase();
     const matchesSearch = nameStr.includes(q) || codeStr.includes(q);
 
-    const mCatId = m.categoryId || (typeof m.category === 'object' && m.category ? (m.category as any).id : '');
+    const mCatId = m.categoryId || (typeof m.category === 'object' && m.category ? m.category.id : '');
     const matchesCategory = filterCategory === 'ALL' || mCatId === filterCategory;
 
     const mStatus = m.status || 'ACTIVE';

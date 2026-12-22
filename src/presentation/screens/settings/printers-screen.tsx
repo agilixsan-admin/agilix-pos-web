@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import type {
   PrinterSetting,
   PrinterType,
@@ -37,7 +37,6 @@ import {
   SlidersHorizontal,
   Monitor,
   PrinterCheck,
-  AlertCircle,
   Store,
   Receipt,
   UploadCloud,
@@ -45,7 +44,6 @@ import {
   Globe,
   Save,
   RotateCcw,
-  Sparkles,
   Eye,
 } from 'lucide-react';
 import {
@@ -67,7 +65,7 @@ export const PrintersScreen: React.FC = () => {
   const currentOutlet = useAuthStore((state) => state.currentOutlet);
   const user = useAuthStore((state) => state.user);
   const { data: rawOutlets = [], isLoading: outletsLoading } = useOutlets();
-  const outlets = Array.isArray(rawOutlets) ? rawOutlets : [];
+  const outlets = useMemo(() => (Array.isArray(rawOutlets) ? rawOutlets : []), [rawOutlets]);
 
   // Selected Outlet state
   const [selectedOutletId, setSelectedOutletId] = useState<string>('');
@@ -96,7 +94,6 @@ export const PrintersScreen: React.FC = () => {
 
   const {
     data: rawRoutingRules,
-    isLoading: routingLoading,
     refetch: refetchRouting,
   } = usePrinterRoutingRules(effectiveOutletId || undefined);
   const routingRules: PrinterRoutingRule[] = Array.isArray(rawRoutingRules)
@@ -120,9 +117,7 @@ export const PrintersScreen: React.FC = () => {
     testPrintUsb,
     isBluetoothConnected,
     isBluetoothConnecting,
-    isBluetoothSupported,
     connectBluetooth,
-    disconnectBluetooth,
     testPrintBluetooth,
     openCashDrawer,
     paperWidth,
@@ -346,7 +341,7 @@ export const PrintersScreen: React.FC = () => {
       });
       showToast(`Printer "${printer.name}" kini ${nextStatus === 'ACTIVE' ? 'Aktif' : 'Nonaktif'}.`);
       refetch();
-    } catch (err: unknown) {
+    } catch {
       toast.error('Gagal mengubah status printer.');
     }
   };
@@ -364,7 +359,7 @@ export const PrintersScreen: React.FC = () => {
       setIsPrinterModalOpen(false);
       showToast(`Printer "${name}" berhasil dihapus.`);
       refetch();
-    } catch (err: unknown) {
+    } catch {
       toast.error('Gagal menghapus printer.');
     }
   };
@@ -425,7 +420,7 @@ export const PrintersScreen: React.FC = () => {
 
     try {
       const routings = Object.entries(routingState)
-        .filter(([_, pId]) => Boolean(pId))
+        .filter(([, pId]) => Boolean(pId))
         .map(([cId, pId]) => ({ categoryId: cId, printerId: pId }));
 
       await updateRoutingMutation.mutateAsync({
@@ -436,7 +431,7 @@ export const PrintersScreen: React.FC = () => {
       setIsRoutingModalOpen(false);
       showToast(`Aturan routing printer cabang ${activeOutlet?.name || ''} berhasil disimpan.`);
       refetchRouting();
-    } catch (err: unknown) {
+    } catch {
       toast.error('Gagal memperbarui aturan routing printer.');
     }
   };

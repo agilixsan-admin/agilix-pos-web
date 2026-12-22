@@ -6,15 +6,8 @@ import {
   CheckCircle2,
   XCircle,
   HelpCircle,
-  Receipt,
-  Clock,
-  User,
-  Store,
-  Banknote,
-  ArrowDownRight,
-  ArrowUpRight,
 } from 'lucide-react';
-import { Modal, Button, FormField, Badge, toast, RupiahInput } from '@presentation/components/ui';
+import { Modal, Button, FormField, toast, RupiahInput } from '@presentation/components/ui';
 import { useCloseShiftMutation } from '@domain/hooks/queries';
 import { shiftService } from '@domain/services/shift-service';
 import type { PosShift, ShiftSummaryData } from '@model/Shift';
@@ -143,7 +136,6 @@ export const CloseShiftModal: React.FC<CloseShiftModalProps> = ({
       (diff === 0 ? 'MATCH' : diff > 0 ? 'SURPLUS' : 'SHORT');
     const isMatch = diffStatus === 'MATCH' || diff === 0;
     const isSurplus = diffStatus === 'SURPLUS' || diff > 0;
-    const isShort = diffStatus === 'SHORT' || diff < 0;
 
     const openingCashVal = Number(summaryData.openingCash ?? shift?.openingCash ?? 0);
     const totalCashSalesVal = Number(

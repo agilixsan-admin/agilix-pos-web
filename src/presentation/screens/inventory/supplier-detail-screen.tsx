@@ -8,13 +8,9 @@ import {
   Phone,
   Mail,
   MapPin,
-  FileText,
   User,
   ShoppingCart,
-  Calendar,
   ArrowRight,
-  ShieldCheck,
-  Package,
 } from 'lucide-react';
 import {
   Button,

@@ -3,15 +3,11 @@ import {
   BookOpen,
   Plus,
   Trash2,
-  Calendar,
-  Layers,
-  ArrowRightLeft,
   CheckCircle2,
   AlertCircle,
   FileSpreadsheet,
   ListFilter,
 } from 'lucide-react';
-import { useAuthStore } from '@domain/state/auth-store';
 import { useOutlets } from '@domain/hooks';
 import {
   useChartOfAccounts,
@@ -19,9 +15,7 @@ import {
   useCreateManualJournalMutation,
 } from '@domain/hooks/queries';
 import {
-  KpiCard,
   Button,
-  Badge,
   Modal,
   FormField,
   LoadingState,
@@ -31,7 +25,6 @@ import {
   toast,
   RupiahInput,
 } from '@presentation/components/ui';
-import type { ChartOfAccount, JournalEntry } from '@model/Finance';
 
 interface ManualLineItem {
   accountId: string;
@@ -41,7 +34,6 @@ interface ManualLineItem {
 }
 
 export const GeneralLedgerScreen: React.FC = () => {
-  const currentOutlet = useAuthStore((state) => state.currentOutlet);
   const { data: outlets = [] } = useOutlets();
   const [selectedOutletId, setSelectedOutletId] = useState<string>('ALL');
   const [activeTab, setActiveTab] = useState<'JOURNALS' | 'COA'>('JOURNALS');
@@ -82,7 +74,7 @@ export const GeneralLedgerScreen: React.FC = () => {
     setManualLines(manualLines.filter((_, i) => i !== index));
   };
 
-  const handleLineChange = (index: number, field: keyof ManualLineItem, value: any) => {
+  const handleLineChange = (index: number, field: keyof ManualLineItem, value: ManualLineItem[keyof ManualLineItem]) => {
     const updated = [...manualLines];
     updated[index] = { ...updated[index], [field]: value };
     setManualLines(updated);

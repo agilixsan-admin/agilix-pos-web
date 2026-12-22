@@ -2,13 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   ArrowLeft,
-  Calendar,
-  Layers,
-  Boxes,
   AlertCircle,
   PlayCircle,
-  CheckCircle2,
-  Store,
   Clock,
   AlertTriangle,
 } from 'lucide-react';
@@ -24,7 +19,6 @@ import {
 import {
   Card,
   Button,
-  FormInput,
   FormSelect,
   FormTextarea,
   Badge,
@@ -68,7 +62,7 @@ export const OpnameCreateScreen: React.FC = () => {
     outletId: targetOutletId || undefined,
     limit: 50,
   });
-  const existingOpnames = opnamesData?.data || [];
+  const existingOpnames = useMemo(() => opnamesData?.data || [], [opnamesData]);
 
   // 1. Cek apakah outlet masih memiliki sesi yang belum final (IN_PROGRESS / DRAFT)
   const unfinishedOpname = useMemo(() => {

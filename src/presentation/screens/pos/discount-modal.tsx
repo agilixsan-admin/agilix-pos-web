@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { DiscountItem } from '@model/Settings';
 import { Modal, Button, Badge, RupiahInput } from '@presentation/components/ui';
-import { Tag, Check, Percent, DollarSign } from 'lucide-react';
+import { Tag, Percent, DollarSign } from 'lucide-react';
 import { useDiscounts } from '@domain/hooks/queries/use-settings-query';
 import { useAuthStore } from '@domain/state/auth-store';
 
@@ -46,7 +46,7 @@ export const DiscountModal: React.FC<DiscountModalProps> = ({
     const val = parseFloat(customValue) || 0;
     if (val <= 0) return;
 
-    let amount = 0;
+    let amount: number;
     if (customType === 'PERCENT') {
       amount = Math.round((subtotal * Math.min(val, 100)) / 100);
     } else {

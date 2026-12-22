@@ -74,7 +74,6 @@ export const FormSelect: React.FC<FormSelectProps> = ({
   name,
   id,
   placeholder = 'Pilih...',
-  ...props
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const { triggerRef, menuRef, coords } = useFloatingPortal({

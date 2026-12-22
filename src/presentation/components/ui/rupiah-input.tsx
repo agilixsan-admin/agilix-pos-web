@@ -17,14 +17,14 @@ export interface RupiahInputProps
   containerClassName?: string;
 }
 
-export const formatRupiahString = (val: number | string | undefined | null): string => {
+const formatRupiahString = (val: number | string | undefined | null): string => {
   if (val === undefined || val === null || val === '') return '';
   const num = typeof val === 'string' ? parseInt(val.replace(/\D/g, ''), 10) : Math.round(Number(val));
   if (isNaN(num)) return '';
   return new Intl.NumberFormat('id-ID').format(num);
 };
 
-export const parseRupiahString = (val: string): number => {
+const parseRupiahString = (val: string): number => {
   if (!val) return 0;
   let cleaned = val.trim().replace(/[,.]00$/, '');
   cleaned = cleaned.replace(/\D/g, '');

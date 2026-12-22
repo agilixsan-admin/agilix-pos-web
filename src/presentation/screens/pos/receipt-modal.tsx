@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import type { Order } from '@model/Order';
-import { Printer, CheckCircle2, Bluetooth, Usb } from 'lucide-react';
+import { Printer, Bluetooth, Usb } from 'lucide-react';
 import { useAuthStore } from '@domain/state/auth-store';
 import { usePrinterStore } from '@domain/state/printer-store';
 import { usePosSettings } from '@domain/hooks';
-import { Button, Modal, Badge, toast } from '@presentation/components/ui';
+import { Button, Modal, toast } from '@presentation/components/ui';
 
 interface ReceiptModalProps {
   order: Order;
@@ -23,12 +23,10 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   const { data: posSettings } = usePosSettings(currentOutlet?.id);
   const {
     isConnected: isPrinterConnected,
-    deviceName: printerName,
     isUsbConnected,
     isUsbConnecting,
     isUsbSupported,
     connectUsb,
-    isBluetoothConnected,
     isBluetoothConnecting,
     isBluetoothSupported,
     connectBluetooth,

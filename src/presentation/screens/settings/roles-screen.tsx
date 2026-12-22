@@ -3,23 +3,20 @@ import { useNavigate, Link } from 'react-router-dom';
 import {
   ShieldCheck,
   Plus,
-  Search,
   Users,
   Eye,
   Edit2,
   Trash2,
   AlertCircle,
   AlertTriangle,
-  CheckCircle2,
   Shield,
-  Lock,
 } from 'lucide-react';
 import {
   useRoles,
   useUsers,
   useDeleteRoleMutation,
 } from '@domain/hooks';
-import type { Role, UserManagementItem } from '@model/Settings';
+import type { Role } from '@model/Settings';
 import {
   Card,
   Badge,
@@ -29,6 +26,7 @@ import {
   EmptyState,
   Modal,
 } from '@presentation/components/ui';
+import type { ApiErrorLike } from '@model/Api';
 
 export const RolesScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -39,7 +37,7 @@ export const RolesScreen: React.FC = () => {
   // Queries
   const { data: roles = [], isLoading } = useRoles();
   const { data: usersResponse } = useUsers();
-  const allUsers = usersResponse?.data || [];
+  const allUsers = useMemo(() => usersResponse?.data || [], [usersResponse]);
 
   // Mutations
   const deleteRoleMutation = useDeleteRoleMutation();
@@ -87,9 +85,10 @@ export const RolesScreen: React.FC = () => {
       await deleteRoleMutation.mutateAsync(selectedRoleForDelete.id);
       setIsDeleteModalOpen(false);
       setSelectedRoleForDelete(null);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const apiErr = err as ApiErrorLike | null | undefined;
       setDeleteErrorMessage(
-        err?.response?.data?.message || err?.message || 'Gagal menghapus role'
+        apiErr?.response?.data?.message || apiErr?.message || 'Gagal menghapus role'
       );
     }
   };

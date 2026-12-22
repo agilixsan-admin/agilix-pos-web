@@ -4,7 +4,6 @@ import {
   DollarSign,
   AlertTriangle,
   Store,
-  Search,
   Boxes,
   Package,
 } from 'lucide-react';

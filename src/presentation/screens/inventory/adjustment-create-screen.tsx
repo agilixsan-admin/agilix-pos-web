@@ -2,18 +2,12 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
-  SlidersHorizontal,
   ArrowUpRight,
   ArrowDownLeft,
-  Calendar,
-  Layers,
-  Boxes,
   UploadCloud,
   AlertTriangle,
   CheckCircle2,
   AlertCircle,
-  FileText,
-  Image as ImageIcon,
   User,
   Clock,
   ArrowRight,
@@ -30,7 +24,6 @@ import {
   useUploadAdjustmentProofMutation,
   useOutlets,
 } from '@domain/hooks';
-import type { RawMaterial, PackagingItem, ReasonCategory } from '@model/Inventory';
 import {
   Card,
   Badge,
@@ -43,6 +36,7 @@ import {
   toast,
   confirmDialog,
 } from '@presentation/components/ui';
+import type { ApiErrorLike } from '@model/Api';
 
 export const AdjustmentCreateScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -212,8 +206,9 @@ export const AdjustmentCreateScreen: React.FC = () => {
       setIsAddReasonModalOpen(false);
       setNewReasonName('');
       setReasonCategoryId(newReason.id);
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Gagal menambahkan kategori alasan');
+    } catch (err: unknown) {
+      const apiErr = err as ApiErrorLike | null | undefined;
+      toast.error(apiErr?.response?.data?.message || 'Gagal menambahkan kategori alasan');
     }
   };
 
@@ -272,9 +267,10 @@ export const AdjustmentCreateScreen: React.FC = () => {
 
       const result = await createAdjustmentMutation.mutateAsync(payload);
       navigate(`/inventory/adjustments/${result.id}?outletId=${effectiveOutletId}`);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const apiErr = err as ApiErrorLike | null | undefined;
       setFormError(
-        err?.response?.data?.message || err?.message || 'Gagal menyimpan penyesuaian stok'
+        apiErr?.response?.data?.message || apiErr?.message || 'Gagal menyimpan penyesuaian stok'
       );
     }
   };
@@ -468,7 +464,7 @@ export const AdjustmentCreateScreen: React.FC = () => {
                       label="Filter Tipe Item"
                       value={itemCategoryType}
                       onChange={(e) => {
-                        setItemCategoryType(e.target.value as any);
+                        setItemCategoryType(e.target.value as typeof itemCategoryType);
                         setSelectedItemId('');
                       }}
                     >
@@ -861,7 +857,7 @@ export const AdjustmentCreateScreen: React.FC = () => {
             <FormSelect
               label="Tipe Berlaku"
               value={newReasonType}
-              onChange={(e) => setNewReasonType(e.target.value as any)}
+              onChange={(e) => setNewReasonType(e.target.value as typeof newReasonType)}
             >
               <option value="BOTH">Berlaku untuk Masuk & Keluar (BOTH)</option>
               <option value="IN">Khusus Penambahan (IN)</option>

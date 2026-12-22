@@ -4,7 +4,6 @@ import type { Tenant } from '@model/Auth';
 import { useAuthStore } from '@domain/state/auth-store';
 import { authService } from '@domain/services/auth-service';
 import {
-  Store,
   ArrowRight,
   AlertCircle,
   Eye,

@@ -8,7 +8,6 @@ import {
   useOutlets,
   useDeleteProductMutation,
   useUpdateProductOutletAvailabilityMutation,
-  useDebounce,
 } from '@domain/hooks';
 import { Plus, Edit2, Trash2, Coffee, Store } from 'lucide-react';
 import {
@@ -43,7 +42,6 @@ export const ProductsScreen: React.FC = () => {
   const updateOutletAvailabilityMutation = useUpdateProductOutletAvailabilityMutation();
 
   const [searchQuery, setSearchQuery] = useState('');
-  const debouncedSearch = useDebounce(searchQuery, 200);
   const [selectedCategory, setSelectedCategory] = useState('ALL');
 
   const handleOpenAdd = () => {
@@ -65,7 +63,7 @@ export const ProductsScreen: React.FC = () => {
     try {
       await deleteProductMutation.mutateAsync(id);
       toast.success('Produk berhasil dihapus.');
-    } catch (err: unknown) {
+    } catch {
       toast.error('Gagal menghapus produk.');
     }
   };

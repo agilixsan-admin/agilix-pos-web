@@ -4,10 +4,8 @@ import { authService } from '@domain/services/auth-service';
 import { useAuthStore } from '@domain/state/auth-store';
 import type { InvitationVerification } from '@model/Auth';
 import {
-  Store,
   CheckCircle2,
   AlertCircle,
-  Lock,
   Eye,
   EyeOff,
   ArrowRight,

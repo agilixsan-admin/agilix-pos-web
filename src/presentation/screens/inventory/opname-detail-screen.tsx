@@ -5,19 +5,14 @@ import {
   ClipboardCheck,
   CheckCircle2,
   AlertTriangle,
-  FileText,
   Boxes,
-  Layers,
-  Clock,
   User,
-  Calendar,
   AlertCircle,
   Printer,
   PlayCircle,
   Store,
 } from 'lucide-react';
 import { useStockOpnameDetail } from '@domain/hooks';
-import type { StockOpnameItem } from '@model/Inventory';
 import {
   Card,
   Badge,
@@ -331,7 +326,7 @@ export const OpnameDetailScreen: React.FC = () => {
           <div>
             <FormSelect
               value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value as any)}
+              onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)}
             >
               <option value="ALL">Semua Jenis Item</option>
               <option value="RAW_MATERIAL">Bahan Baku Saja</option>
@@ -342,7 +337,7 @@ export const OpnameDetailScreen: React.FC = () => {
           <div>
             <FormSelect
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as any)}
+              onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
             >
               <option value="ALL">Semua Status Hasil</option>
               <option value="MATCH">Sesuai (Match)</option>

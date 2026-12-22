@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { useAuthStore } from '@domain/state/auth-store';
 import { useUiStore } from '@domain/state/ui-store';
 import {
-  Building2,
   LogOut,
   ChevronDown,
   Lock,

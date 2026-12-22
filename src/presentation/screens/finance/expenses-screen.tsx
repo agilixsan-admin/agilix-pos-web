@@ -3,15 +3,12 @@ import {
   Receipt,
   Plus,
   Trash2,
-  Calendar,
-  Building2,
   Wallet,
   ArrowUpRight,
   DollarSign,
   Tag,
   Camera,
   Image as ImageIcon,
-  ExternalLink,
 } from 'lucide-react';
 import { useAuthStore } from '@domain/state/auth-store';
 import { useOutlets } from '@domain/hooks';
@@ -27,7 +24,6 @@ import { shiftService } from '@domain/services/shift-service';
 import {
   KpiCard,
   Button,
-  Badge,
   Modal,
   FormField,
   LoadingState,
@@ -38,7 +34,6 @@ import {
   confirmDialog,
   RupiahInput,
 } from '@presentation/components/ui';
-import type { Expense, ExpenseCategory } from '@model/Finance';
 
 export const ExpensesScreen: React.FC = () => {
   const currentOutlet = useAuthStore((state) => state.currentOutlet);

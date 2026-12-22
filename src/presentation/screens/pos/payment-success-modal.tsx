@@ -13,8 +13,6 @@ import {
   AlertTriangle,
   RotateCw,
   Eye,
-  X,
-  FileText,
   Bluetooth,
   Usb,
 } from 'lucide-react';
@@ -44,7 +42,6 @@ export const PaymentSuccessModal: React.FC<PaymentSuccessModalProps> = ({
     isUsbConnecting,
     isUsbSupported,
     connectUsb,
-    isBluetoothConnected,
     isBluetoothConnecting,
     isBluetoothSupported,
     connectBluetooth,

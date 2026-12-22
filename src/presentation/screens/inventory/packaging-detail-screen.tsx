@@ -12,7 +12,6 @@ import {
   Layers,
   AlertTriangle,
   History,
-  ShoppingCart,
   Coffee,
   Info,
   ArrowUpRight,
