@@ -4,6 +4,8 @@ import { Modal } from './modal';
 import { Button } from './button';
 import { toast } from './toast';
 import { authService } from '@domain/services/auth-service';
+import { PASSWORD_POLICY_MESSAGE, isValidPassword } from '@domain/utils/validators';
+import { PasswordChecklist } from './password-checklist';
 
 export interface ResetPasswordModalProps {
   isOpen: boolean;
@@ -25,6 +27,8 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const canSubmit = isValidPassword(newPassword) && newPassword === confirmPassword;
+
   const handleClose = () => {
     setNewPassword('');
     setConfirmPassword('');
@@ -38,8 +42,8 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
     e.preventDefault();
     setErrorMessage(null);
 
-    if (!newPassword || newPassword.length < 6) {
-      setErrorMessage('Password baru harus minimal 6 karakter.');
+    if (!isValidPassword(newPassword)) {
+      setErrorMessage(PASSWORD_POLICY_MESSAGE);
       return;
     }
 
@@ -90,6 +94,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
             variant="primary"
             onClick={handleSubmit}
             isLoading={isLoading}
+            disabled={!canSubmit}
             className="bg-[#0D5C53] hover:bg-[#09423c] text-white"
           >
             Simpan Password Baru
@@ -109,7 +114,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
         <div className="p-3 bg-teal-50/60 border border-teal-200/80 rounded-xl text-[#0D5C53] text-xs flex items-start gap-2.5">
           <Lock className="w-4 h-4 shrink-0 mt-0.5 text-[#0D5C53]" />
           <p className="leading-relaxed">
-            Pastikan password baru terdiri dari minimal 6 karakter. Gunakan kombinasi huruf dan angka agar akun Anda tetap aman.
+            Password baru minimal 8 karakter dan harus mengandung kombinasi huruf, angka, dan simbol agar akun Anda tetap aman.
           </p>
         </div>
 
@@ -126,7 +131,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
                 setNewPassword(e.target.value);
                 if (errorMessage) setErrorMessage(null);
               }}
-              placeholder="Masukkan password baru (min. 6 karakter)"
+              placeholder="Masukkan password baru (min. 8 karakter)"
               disabled={isLoading}
               className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0D5C53]/20 focus:border-[#0D5C53] focus:bg-white transition-all pr-10"
               autoFocus
@@ -140,6 +145,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
               {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
+          <PasswordChecklist password={newPassword} />
         </div>
 
         {/* Input: Konfirmasi Password Baru */}
@@ -168,6 +174,11 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
               {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
+          {confirmPassword && newPassword !== confirmPassword && (
+            <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
+              <AlertCircle className="w-3.5 h-3.5" /> Konfirmasi password tidak cocok
+            </p>
+          )}
           {confirmPassword && newPassword === confirmPassword && (
             <p className="text-[11px] text-emerald-600 font-medium flex items-center gap-1 mt-1">
               <CheckCircle2 className="w-3.5 h-3.5" /> Password cocok

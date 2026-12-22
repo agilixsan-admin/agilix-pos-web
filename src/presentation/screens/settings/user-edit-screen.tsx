@@ -21,8 +21,10 @@ import {
   MultiOutletSelect,
   LoadingState,
   EmptyState,
+  PasswordChecklist,
   toast,
 } from '@presentation/components/ui';
+import { PASSWORD_POLICY_MESSAGE, isValidPassword } from '@domain/utils/validators';
 
 export const UserEditScreen: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -73,8 +75,8 @@ export const UserEditScreen: React.FC = () => {
   const validate = () => {
     const err: Record<string, string> = {};
     if (!formData.name.trim()) err.name = 'Full name is required';
-    if (formData.password && formData.password.length < 6) {
-      err.password = 'Password must be at least 6 characters long';
+    if (formData.password && !isValidPassword(formData.password)) {
+      err.password = PASSWORD_POLICY_MESSAGE;
     }
 
     if (!formData.isSuperAdmin) {
@@ -95,7 +97,7 @@ export const UserEditScreen: React.FC = () => {
         id,
         data: {
           name: formData.name.trim(),
-          password: formData.password.trim() || undefined,
+          password: formData.password || undefined,
           isSuperAdmin: formData.isSuperAdmin,
           outletIds: formData.isSuperAdmin ? undefined : formData.outletIds,
           roleId: formData.isSuperAdmin ? undefined : formData.roleId || undefined,
@@ -328,6 +330,7 @@ export const UserEditScreen: React.FC = () => {
                 <option value="INACTIVE">INACTIVE (Deactivated / blocked)</option>
               </FormSelect>
 
+              <div>
               <FormInput
                 label="Reset Password (Optional)"
                 type="password"
@@ -338,8 +341,10 @@ export const UserEditScreen: React.FC = () => {
                   if (errors.password) setErrors({ ...errors, password: '' });
                 }}
                 error={errors.password}
-                helperText="Enter at least 6 characters only if you wish to override the user password."
+                helperText="Leave blank to keep the current password. A new password must contain at least 8 characters with letters, numbers and symbols."
               />
+              {formData.password && <PasswordChecklist password={formData.password} />}
+              </div>
             </div>
           </div>
 
@@ -357,6 +362,7 @@ export const UserEditScreen: React.FC = () => {
               type="submit"
               variant="primary"
               isLoading={updateUserMutation.isPending}
+              disabled={!!formData.password && !isValidPassword(formData.password)}
               className="bg-[#0D5C53] hover:bg-[#09423C] text-white px-6"
             >
               Save Changes

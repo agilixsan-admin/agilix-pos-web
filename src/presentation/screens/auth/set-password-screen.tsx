@@ -20,7 +20,9 @@ import {
   Card,
   FormInput,
   LoadingState,
+  PasswordChecklist,
 } from '@presentation/components/ui';
+import { PASSWORD_POLICY_MESSAGE, isValidPassword } from '@domain/utils/validators';
 
 export const SetPasswordScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -42,6 +44,10 @@ export const SetPasswordScreen: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
+
+  const passwordValid = isValidPassword(password);
+  const confirmMismatch = confirmPassword.length > 0 && password !== confirmPassword;
+  const canSubmit = passwordValid && password === confirmPassword;
 
   // Verify token on mount
   useEffect(() => {
@@ -77,8 +83,8 @@ export const SetPasswordScreen: React.FC = () => {
     e.preventDefault();
     setFormError(null);
 
-    if (!password || password.length < 6) {
-      setFormError('Kata sandi minimal harus 6 karakter.');
+    if (!isValidPassword(password)) {
+      setFormError(PASSWORD_POLICY_MESSAGE);
       return;
     }
 
@@ -234,8 +240,7 @@ export const SetPasswordScreen: React.FC = () => {
                   className="text-base sm:text-xs"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Minimal 6 karakter"
-                  helperText="Gunakan kombinasi huruf dan angka untuk keamanan optimal."
+                  placeholder="Minimal 8 karakter: huruf, angka & simbol"
                 />
                 <button
                   type="button"
@@ -245,6 +250,7 @@ export const SetPasswordScreen: React.FC = () => {
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
+              <PasswordChecklist password={password} className="-mt-2" />
 
               {/* Confirm Password */}
               <div className="space-y-1.5 relative">
@@ -257,6 +263,7 @@ export const SetPasswordScreen: React.FC = () => {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Ketik ulang kata sandi baru"
+                  error={confirmMismatch ? 'Konfirmasi kata sandi tidak cocok.' : undefined}
                 />
                 <button
                   type="button"
@@ -280,6 +287,7 @@ export const SetPasswordScreen: React.FC = () => {
                   variant="primary"
                   size="lg"
                   isLoading={submitting}
+                  disabled={!canSubmit}
                   rightIcon={<ArrowRight className="w-4 h-4" />}
                   className="w-full bg-[#0D5C53] hover:bg-[#09423C] text-white"
                 >
