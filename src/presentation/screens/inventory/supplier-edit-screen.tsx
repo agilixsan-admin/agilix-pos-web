@@ -15,6 +15,7 @@ import {
   EmptyState,
   toast,
 } from '@presentation/components/ui';
+import { getEmailError, normalizeEmail } from '@domain/utils/validators';
 
 export const SupplierEditScreen: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -67,6 +68,7 @@ export const SupplierEditScreen: React.FC = () => {
       toast.warning('Nama supplier wajib diisi.');
       return;
     }
+    if (getEmailError(email)) return;
 
     try {
       await updateSupplierMutation.mutateAsync({
@@ -76,7 +78,7 @@ export const SupplierEditScreen: React.FC = () => {
           name: name.trim(),
           contactPerson: contactPerson.trim() || undefined,
           phone: phone.trim() || undefined,
-          email: email.trim() || undefined,
+          email: normalizeEmail(email) || undefined,
           address: address.trim() || undefined,
           city: city.trim() || undefined,
           province: province.trim() || undefined,
@@ -164,6 +166,7 @@ export const SupplierEditScreen: React.FC = () => {
             form="edit-supplier-form"
             variant="primary"
             isLoading={submitting}
+            disabled={!!getEmailError(email)}
           >
             Simpan Perubahan
           </Button>
@@ -240,6 +243,7 @@ export const SupplierEditScreen: React.FC = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="contact@supplier.com"
+              error={getEmailError(email) ?? undefined}
             />
           </div>
         </Card>

@@ -13,6 +13,7 @@ import {
   Mail,
   Loader2,
 } from 'lucide-react';
+import { getEmailError, normalizeEmail } from '@domain/utils/validators';
 
 const REMEMBERED_EMAIL_KEY = 'agilix_pos_saved_email';
 
@@ -91,6 +92,7 @@ export const LoginScreen: React.FC = () => {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const emailError = getEmailError(email);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -111,16 +113,18 @@ export const LoginScreen: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (getEmailError(email)) return;
     setError(null);
     setLoading(true);
+    const normalizedEmail = normalizeEmail(email);
 
     try {
-      const data = await authService.login({ email, password });
+      const data = await authService.login({ email: normalizedEmail, password });
 
       // Save or remove remembered email
       try {
         if (rememberMe) {
-          localStorage.setItem(REMEMBERED_EMAIL_KEY, email);
+          localStorage.setItem(REMEMBERED_EMAIL_KEY, normalizedEmail);
         } else {
           localStorage.removeItem(REMEMBERED_EMAIL_KEY);
         }
@@ -210,9 +214,13 @@ export const LoginScreen: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="kasir@toko.com"
-                  className="w-full h-11 bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-3.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                  aria-invalid={!!emailError}
+                  className={`w-full h-11 bg-white dark:bg-[#151F32] border ${emailError ? 'border-rose-400 dark:border-rose-500' : 'border-slate-200 dark:border-slate-700'} rounded-xl pl-10 pr-3.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all`}
                 />
               </div>
+              {emailError && (
+                <p className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">{emailError}</p>
+              )}
             </div>
 
             {/* Input Password */}
@@ -260,7 +268,7 @@ export const LoginScreen: React.FC = () => {
             <div className="pt-2">
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || !!emailError}
                 className="w-full h-11 bg-gradient-to-b from-[#2563EB] to-[#1D4ED8] hover:from-[#3B82F6] hover:to-[#2563EB] active:scale-[0.99] disabled:opacity-70 text-white font-semibold text-xs rounded-xl shadow-sm shadow-blue-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer border border-blue-700"
               >
                 {loading ? (

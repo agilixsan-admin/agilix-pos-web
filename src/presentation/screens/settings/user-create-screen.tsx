@@ -18,6 +18,11 @@ import {
   Modal,
   toast,
 } from '@presentation/components/ui';
+import {
+  EMAIL_INVALID_MESSAGE,
+  getEmailError,
+  normalizeEmail,
+} from '@domain/utils/validators';
 
 export const UserCreateScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -46,8 +51,8 @@ export const UserCreateScreen: React.FC = () => {
     if (!formData.name.trim()) err.name = 'Full name is required';
     if (!formData.email.trim()) {
       err.email = 'Email address is required';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
-      err.email = 'Please enter a valid email address';
+    } else if (getEmailError(formData.email)) {
+      err.email = EMAIL_INVALID_MESSAGE;
     }
 
     if (!formData.isSuperAdmin) {
@@ -66,7 +71,7 @@ export const UserCreateScreen: React.FC = () => {
     try {
       await createUserMutation.mutateAsync({
         name: formData.name.trim(),
-        email: formData.email.trim().toLowerCase(),
+        email: normalizeEmail(formData.email),
         isSuperAdmin: formData.isSuperAdmin,
         outletIds: formData.isSuperAdmin ? undefined : formData.outletIds,
         roleId: formData.isSuperAdmin ? undefined : formData.roleId || undefined,
@@ -74,7 +79,7 @@ export const UserCreateScreen: React.FC = () => {
       });
 
       // Show invitation success modal
-      setCreatedEmail(formData.email.trim().toLowerCase());
+      setCreatedEmail(normalizeEmail(formData.email));
     } catch (err: unknown) {
       toast.error(
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
@@ -135,7 +140,7 @@ export const UserCreateScreen: React.FC = () => {
                   setFormData({ ...formData, email: e.target.value });
                   if (errors.email) setErrors({ ...errors, email: '' });
                 }}
-                error={errors.email}
+                error={errors.email || getEmailError(formData.email) || undefined}
               />
             </div>
           </div>
@@ -282,6 +287,7 @@ export const UserCreateScreen: React.FC = () => {
               type="submit"
               variant="primary"
               isLoading={createUserMutation.isPending}
+              disabled={!!getEmailError(formData.email)}
               className="bg-[#0D5C53] hover:bg-[#09423C] text-white px-6"
             >
               Create User

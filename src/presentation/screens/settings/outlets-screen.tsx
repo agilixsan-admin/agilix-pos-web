@@ -10,6 +10,7 @@ import {
   useAccess,
 } from '@domain/hooks';
 import { useAuthStore } from '@domain/state/auth-store';
+import { getEmailError } from '@domain/utils/validators';
 import {
   Building2,
   Save,
@@ -113,9 +114,8 @@ export const OutletsScreen: React.FC = () => {
   const validate = () => {
     const err: Record<string, string> = {};
     if (!formData.name.trim()) err.name = 'Outlet name is required';
-    if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
-      err.email = 'Please enter a valid email address';
-    }
+    const emailError = getEmailError(formData.email);
+    if (emailError) err.email = emailError;
     setErrors(err);
     return Object.keys(err).length === 0;
   };
@@ -157,7 +157,7 @@ export const OutletsScreen: React.FC = () => {
 
   const handleCreateNewOutlet = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newOutletData.name.trim()) return;
+    if (!newOutletData.name.trim() || getEmailError(newOutletData.email)) return;
 
     try {
       const created = await createOutletMutation.mutateAsync({
@@ -443,7 +443,7 @@ export const OutletsScreen: React.FC = () => {
                   setFormData({ ...formData, email: e.target.value });
                   if (errors.email) setErrors({ ...errors, email: '' });
                 }}
-                error={errors.email}
+                error={errors.email || getEmailError(formData.email) || undefined}
               />
               <p className="text-[11px] text-slate-400 flex items-center gap-1">
                 <Mail className="w-3 h-3" /> Official outlet inquiries email
@@ -477,6 +477,7 @@ export const OutletsScreen: React.FC = () => {
               type="submit"
               variant="primary"
               isLoading={updateOutletMutation.isPending}
+              disabled={!!getEmailError(formData.email)}
               leftIcon={<Save className="w-4 h-4" />}
               className="bg-[#0D5C53] hover:bg-[#09423C] text-white px-6 py-2.5 rounded-xl font-medium"
             >
@@ -529,6 +530,7 @@ export const OutletsScreen: React.FC = () => {
               placeholder="branch@bistropos.com"
               value={newOutletData.email}
               onChange={(e) => setNewOutletData({ ...newOutletData, email: e.target.value })}
+              error={getEmailError(newOutletData.email) ?? undefined}
             />
           </div>
 
@@ -545,6 +547,7 @@ export const OutletsScreen: React.FC = () => {
               type="submit"
               variant="primary"
               isLoading={createOutletMutation.isPending}
+              disabled={!!getEmailError(newOutletData.email)}
               className="bg-[#0D5C53] hover:bg-[#09423C] text-white"
             >
               Create Branch
