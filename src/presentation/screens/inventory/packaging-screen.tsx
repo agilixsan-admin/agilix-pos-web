@@ -36,6 +36,7 @@ import {
   toast,
   confirmDialog,
 } from '@presentation/components/ui';
+import { formatRupiah, formatDate } from '@utils/formatters';
 
 export const PackagingScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -128,26 +129,6 @@ export const PackagingScreen: React.FC = () => {
       );
     });
   }, [categories, debouncedSearchCategory]);
-
-  // Format Currency
-  const formatRupiah = (val: number) => {
-    return `Rp ${new Intl.NumberFormat('id-ID').format(val)}`;
-  };
-
-  // Format Date
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return '-';
-    try {
-      const d = new Date(dateString);
-      return d.toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      });
-    } catch {
-      return dateString;
-    }
-  };
 
   // Actions
   const handleDeletePackaging = async (id: string, name: string) => {

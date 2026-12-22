@@ -27,6 +27,7 @@ import {
   CustomSelect,
   CustomDatePicker,
 } from '@presentation/components/ui';
+import { formatRupiah, formatDate } from '@utils/formatters';
 
 export const PurchasesScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -87,26 +88,6 @@ export const PurchasesScreen: React.FC = () => {
     limit: 10,
     total: purchases.length,
     totalPages: 1,
-  };
-
-  // Format Currency
-  const formatRupiah = (val: number) => {
-    return `Rp ${new Intl.NumberFormat('id-ID').format(val)}`;
-  };
-
-  // Format Date
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return '-';
-    try {
-      const d = new Date(dateString);
-      return d.toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      });
-    } catch {
-      return dateString;
-    }
   };
 
   const getStatusBadge = (status: PurchaseStatus | string) => {

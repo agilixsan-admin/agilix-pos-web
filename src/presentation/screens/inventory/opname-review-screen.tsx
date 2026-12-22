@@ -23,6 +23,10 @@ import {
   Modal,
 } from '@presentation/components/ui';
 import type { ApiErrorLike } from '@model/Api';
+import { formatRupiah, formatDate } from '@utils/formatters';
+
+// Matches the previous Intl IDR currency output: max 2 decimals, sign before symbol.
+const CURRENCY_OPTS = { maximumFractionDigits: 2, signBeforeSymbol: true } as const;
 
 export const OpnameReviewScreen: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -38,30 +42,6 @@ export const OpnameReviewScreen: React.FC = () => {
   const [isFinalizeModalOpen, setIsFinalizeModalOpen] = useState(false);
   const [finalNotes, setFinalNotes] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
-
-  // Format Date
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return '-';
-    try {
-      const d = new Date(dateString);
-      return d.toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      });
-    } catch {
-      return dateString;
-    }
-  };
-
-  // Format Currency
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      minimumFractionDigits: 0,
-    }).format(amount);
-  };
 
   // KPI Metrics Calculation
   const metrics = useMemo(() => {
@@ -310,7 +290,7 @@ export const OpnameReviewScreen: React.FC = () => {
         <KpiCard
           title="SELISIH"
           value={metrics.differenceItems.toLocaleString('id-ID')}
-          subtitle={`Nilai: ${formatCurrency(metrics.totalDifferenceValue)}`}
+          subtitle={`Nilai: ${formatRupiah(metrics.totalDifferenceValue, CURRENCY_OPTS)}`}
           icon={<AlertTriangle className="w-5 h-5" />}
           theme={metrics.differenceItems > 0 ? 'amber' : 'slate'}
           statusBadge={
@@ -524,8 +504,8 @@ export const OpnameReviewScreen: React.FC = () => {
                             }`}
                           >
                             {diffValue > 0
-                              ? `+${formatCurrency(diffValue)}`
-                              : formatCurrency(diffValue)}
+                              ? `+${formatRupiah(diffValue, CURRENCY_OPTS)}`
+                              : formatRupiah(diffValue, CURRENCY_OPTS)}
                           </span>
                         )}
                       </td>

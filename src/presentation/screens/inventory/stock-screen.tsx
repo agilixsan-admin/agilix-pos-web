@@ -24,6 +24,7 @@ import {
   LoadingState,
   CustomSelect,
 } from '@presentation/components/ui';
+import { formatRupiah } from '@utils/formatters';
 
 export const StockScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -80,11 +81,6 @@ export const StockScreen: React.FC = () => {
     totalInventoryValue: 0,
     lowStockCount: 0,
     outOfStockCount: 0,
-  };
-
-  // Format Currency
-  const formatRupiah = (val: number) => {
-    return `Rp ${new Intl.NumberFormat('id-ID').format(val)}`;
   };
 
   const getStatusBadge = (status: StockStatus | string) => {

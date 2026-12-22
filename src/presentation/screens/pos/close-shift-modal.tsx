@@ -12,6 +12,7 @@ import { useCloseShiftMutation } from '@domain/hooks/queries';
 import { shiftService } from '@domain/services/shift-service';
 import type { PosShift, ShiftSummaryData } from '@model/Shift';
 import type { Order } from '@model/Order';
+import { formatRupiah } from '@utils/formatters';
 
 interface CloseShiftModalProps {
   isOpen: boolean;
@@ -108,11 +109,6 @@ export const CloseShiftModal: React.FC<CloseShiftModalProps> = ({
     if (onShiftClosedSuccess) {
       onShiftClosedSuccess();
     }
-  };
-
-  const formatRupiah = (val: number | string | undefined | null) => {
-    const num = typeof val === 'number' ? val : parseFloat(String(val || 0)) || 0;
-    return `Rp ${new Intl.NumberFormat('id-ID').format(num)}`;
   };
 
   const formatTime = (dateStr?: string | Date | null) => {

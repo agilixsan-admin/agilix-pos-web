@@ -38,6 +38,7 @@ import {
 } from '@presentation/components/ui';
 import { toast } from '@presentation/components/ui/toast-store';
 import type { ApiErrorLike } from '@model/Api';
+import { formatRupiah, formatDate, formatDateTime } from '@utils/formatters';
 
 export const PurchaseDetailScreen: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -73,42 +74,6 @@ export const PurchaseDetailScreen: React.FC = () => {
     new Date().toISOString().slice(0, 10)
   );
   const [paymentNotes, setPaymentNotes] = useState<string>('');
-
-  // Format Currency
-  const formatRupiah = (val: number) => {
-    return `Rp ${new Intl.NumberFormat('id-ID').format(val)}`;
-  };
-
-  // Format Date Time
-  const formatDateTime = (dateString?: string | null) => {
-    if (!dateString) return '-';
-    try {
-      const d = new Date(dateString);
-      return d.toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    } catch {
-      return dateString;
-    }
-  };
-
-  const formatDate = (dateString?: string | null) => {
-    if (!dateString) return '-';
-    try {
-      const d = new Date(dateString);
-      return d.toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      });
-    } catch {
-      return dateString;
-    }
-  };
 
   const getStatusBadge = (status: PurchaseStatus | string) => {
     switch (status) {

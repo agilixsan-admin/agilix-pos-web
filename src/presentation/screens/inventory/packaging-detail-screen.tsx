@@ -29,6 +29,7 @@ import {
   EmptyState,
   LoadingState,
 } from '@presentation/components/ui';
+import { formatRupiah, formatDateTime } from '@utils/formatters';
 
 export const PackagingDetailScreen: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -44,28 +45,6 @@ export const PackagingDetailScreen: React.FC = () => {
 
   // Tab State ('overview' | 'movements' | 'linked-products')
   const [activeTab, setActiveTab] = useState<string>('overview');
-
-  // Format Currency
-  const formatRupiah = (val: number) => {
-    return `Rp ${new Intl.NumberFormat('id-ID').format(val)}`;
-  };
-
-  // Format Date Time
-  const formatDateTime = (dateString?: string) => {
-    if (!dateString) return '-';
-    try {
-      const d = new Date(dateString);
-      return d.toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    } catch {
-      return dateString;
-    }
-  };
 
   // Linked Products calculation (products that use this packaging in BOM / recipes)
   const linkedProducts = useMemo(() => {

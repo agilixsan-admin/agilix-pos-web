@@ -26,6 +26,7 @@ import {
   EmptyState,
   Modal,
 } from '@presentation/components/ui';
+import { formatDate } from '@utils/formatters';
 
 interface LocalItemCount {
   inventoryItemId: string;
@@ -70,21 +71,6 @@ export const OpnameCountScreen: React.FC = () => {
       setCountsMap(initialMap);
     }
   }, [opname]);
-
-  // Format Date
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return '-';
-    try {
-      const d = new Date(dateString);
-      return d.toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      });
-    } catch {
-      return dateString;
-    }
-  };
 
   // Handle count change
   const handleCountChange = (itemId: string, val: string) => {

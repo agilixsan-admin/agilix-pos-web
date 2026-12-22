@@ -23,6 +23,10 @@ import {
   LoadingState,
   EmptyState,
 } from '@presentation/components/ui';
+import { formatRupiah, formatDate, formatDateTime } from '@utils/formatters';
+
+// Matches the previous Intl IDR currency output: max 2 decimals, sign before symbol.
+const CURRENCY_OPTS = { maximumFractionDigits: 2, signBeforeSymbol: true } as const;
 
 export const OpnameDetailScreen: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -35,46 +39,6 @@ export const OpnameDetailScreen: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'MATCH' | 'DIFFERENCE'>('ALL');
   const [typeFilter, setTypeFilter] = useState<'ALL' | 'RAW_MATERIAL' | 'PACKAGING'>('ALL');
-
-  // Format Date & Time
-  const formatDateTime = (dateString?: string | null) => {
-    if (!dateString) return '-';
-    try {
-      const d = new Date(dateString);
-      return d.toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    } catch {
-      return dateString;
-    }
-  };
-
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return '-';
-    try {
-      const d = new Date(dateString);
-      return d.toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      });
-    } catch {
-      return dateString;
-    }
-  };
-
-  // Format Currency
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      minimumFractionDigits: 0,
-    }).format(amount);
-  };
 
   // Status Badge
   const getStatusBadge = (status?: string) => {
@@ -270,7 +234,7 @@ export const OpnameDetailScreen: React.FC = () => {
 
         <KpiCard
           title="TOTAL NILAI SELISIH"
-          value={formatCurrency(diffValue)}
+          value={formatRupiah(diffValue, CURRENCY_OPTS)}
           subtitle="Valuasi selisih stok"
           icon={<ClipboardCheck className="w-5 h-5" />}
           theme={diffValue < 0 ? 'amber' : 'slate'}
@@ -472,8 +436,8 @@ export const OpnameDetailScreen: React.FC = () => {
                             }`}
                           >
                             {diffVal > 0
-                              ? `+${formatCurrency(diffVal)}`
-                              : formatCurrency(diffVal)}
+                              ? `+${formatRupiah(diffVal, CURRENCY_OPTS)}`
+                              : formatRupiah(diffVal, CURRENCY_OPTS)}
                           </span>
                         )}
                       </td>

@@ -21,6 +21,7 @@ import {
   LoadingState,
   EmptyState,
 } from '@presentation/components/ui';
+import { formatDateTime } from '@utils/formatters';
 
 export const AdjustmentDetailScreen: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -30,23 +31,6 @@ export const AdjustmentDetailScreen: React.FC = () => {
   const { data: adjustment, isLoading, error } = useStockAdjustmentDetail(id);
   const effectiveOutletId =
     searchParams.get('outletId') || adjustment?.outletId || '';
-
-  // Format Date & Time
-  const formatDateTime = (dateString?: string | null) => {
-    if (!dateString) return '-';
-    try {
-      const d = new Date(dateString);
-      return d.toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    } catch {
-      return dateString;
-    }
-  };
 
   if (isLoading) {
     return (

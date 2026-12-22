@@ -30,6 +30,7 @@ import {
   LoadingState,
   CustomSelect,
 } from '@presentation/components/ui';
+import { formatRupiah, formatDate } from '@utils/formatters';
 
 export const StockDetailScreen: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -63,26 +64,6 @@ export const StockDetailScreen: React.FC = () => {
   const totalMovements = movements.length;
   const totalPages = Math.ceil(totalMovements / limit) || 1;
   const paginatedMovements = movements.slice((page - 1) * limit, page * limit);
-
-  // Format Currency
-  const formatRupiah = (val: number) => {
-    return `Rp ${new Intl.NumberFormat('id-ID').format(val)}`;
-  };
-
-  // Format Date
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return '-';
-    try {
-      const d = new Date(dateString);
-      return d.toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      });
-    } catch {
-      return dateString;
-    }
-  };
 
   const getStatusBadge = (status?: StockStatus | string) => {
     switch (status) {

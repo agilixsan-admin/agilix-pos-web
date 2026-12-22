@@ -29,6 +29,7 @@ import {
   EmptyState,
   toast,
 } from '@presentation/components/ui';
+import { formatDateTime } from '@utils/formatters';
 
 export const UserDetailScreen: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -108,18 +109,6 @@ export const UserDetailScreen: React.FC = () => {
       return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
     }
     return name.slice(0, 2).toUpperCase();
-  };
-
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return '-';
-    const date = new Date(dateString);
-    return date.toLocaleDateString('id-ID', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
   };
 
   return (
@@ -235,13 +224,13 @@ export const UserDetailScreen: React.FC = () => {
                 <span className="flex items-center gap-1.5 text-slate-400">
                   <Calendar className="w-3.5 h-3.5" /> Joined Date
                 </span>
-                <span className="font-medium text-slate-800">{formatDate(user.createdAt)}</span>
+                <span className="font-medium text-slate-800">{formatDateTime(user.createdAt)}</span>
               </div>
               <div className="flex items-center justify-between text-slate-600">
                 <span className="flex items-center gap-1.5 text-slate-400">
                   <Clock className="w-3.5 h-3.5" /> Last Updated
                 </span>
-                <span className="font-medium text-slate-800">{formatDate(user.updatedAt)}</span>
+                <span className="font-medium text-slate-800">{formatDateTime(user.updatedAt)}</span>
               </div>
             </div>
           </Card>

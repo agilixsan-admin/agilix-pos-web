@@ -31,6 +31,7 @@ import {
   RupiahInput,
 } from '@presentation/components/ui';
 import type { ApiErrorLike } from '@model/Api';
+import { formatRupiah } from '@utils/formatters';
 
 interface PurchaseFormItem {
   tempId: string;
@@ -114,10 +115,6 @@ export const PurchaseEditScreen: React.FC = () => {
     );
   }, [items]);
   const totalAmount = subtotal;
-
-  const formatRupiah = (val: number) => {
-    return `Rp ${new Intl.NumberFormat('id-ID').format(val)}`;
-  };
 
   // Add Item Row
   const handleAddItem = () => {

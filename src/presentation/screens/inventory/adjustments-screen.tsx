@@ -27,6 +27,10 @@ import {
   CustomSelect,
   CustomDatePicker,
 } from '@presentation/components/ui';
+import { formatRupiah, formatDateTime } from '@utils/formatters';
+
+// Matches the previous Intl IDR currency output: max 2 decimals, sign before symbol.
+const CURRENCY_OPTS = { maximumFractionDigits: 2, signBeforeSymbol: true } as const;
 
 export const AdjustmentsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -93,32 +97,6 @@ export const AdjustmentsScreen: React.FC = () => {
     totalIn: adjustments.filter((a: StockAdjustment) => a.type === 'IN').length,
     totalOut: adjustments.filter((a: StockAdjustment) => a.type === 'OUT').length,
     totalLossValue: 0,
-  };
-
-  // Format Date & Time
-  const formatDateTime = (dateString?: string) => {
-    if (!dateString) return '-';
-    try {
-      const d = new Date(dateString);
-      return d.toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    } catch {
-      return dateString;
-    }
-  };
-
-  // Format Currency
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      minimumFractionDigits: 0,
-    }).format(amount);
   };
 
   return (
@@ -205,7 +183,7 @@ export const AdjustmentsScreen: React.FC = () => {
 
         <KpiCard
           title="TOTAL NILAI LOSS"
-          value={formatCurrency(summary.totalLossValue)}
+          value={formatRupiah(summary.totalLossValue, CURRENCY_OPTS)}
           subtitle="Valuasi penyusutan / keluar"
           icon={<TrendingDown className="w-5 h-5" />}
           theme={summary.totalLossValue > 0 ? 'amber' : 'slate'}

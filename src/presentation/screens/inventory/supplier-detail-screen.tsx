@@ -19,6 +19,7 @@ import {
   EmptyState,
   LoadingState,
 } from '@presentation/components/ui';
+import { formatDateTime } from '@utils/formatters';
 
 export const SupplierDetailScreen: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -26,23 +27,6 @@ export const SupplierDetailScreen: React.FC = () => {
 
   // Query
   const { data: supplier, isLoading: loading } = useSupplierDetail(id);
-
-  // Format Date Time
-  const formatDateTime = (dateString?: string) => {
-    if (!dateString) return '-';
-    try {
-      const d = new Date(dateString);
-      return d.toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    } catch {
-      return dateString;
-    }
-  };
 
   if (loading) {
     return <LoadingState message="Memuat detail supplier..." className="min-h-[400px]" />;

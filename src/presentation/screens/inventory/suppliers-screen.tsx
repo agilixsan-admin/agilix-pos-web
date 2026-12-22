@@ -27,6 +27,7 @@ import {
   toast,
   confirmDialog,
 } from '@presentation/components/ui';
+import { formatDate } from '@utils/formatters';
 
 export const SuppliersScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -82,21 +83,6 @@ export const SuppliersScreen: React.FC = () => {
     const start = (currentPage - 1) * pageSize;
     return filteredSuppliers.slice(start, start + pageSize);
   }, [filteredSuppliers, currentPage, pageSize]);
-
-  // Format Date
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return '-';
-    try {
-      const d = new Date(dateString);
-      return d.toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      });
-    } catch {
-      return dateString;
-    }
-  };
 
   const handleDelete = async (id: string, name: string) => {
     const ok = await confirmDialog({
