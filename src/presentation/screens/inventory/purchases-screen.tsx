@@ -52,7 +52,7 @@ export const PurchasesScreen: React.FC = () => {
     (outlets.length > 0 ? outlets[0].id : '');
   const activeOutlet =
     outlets.find((o) => o.id === effectiveOutletId) || currentOutlet;
-  const activeBranchName = activeOutlet?.name || 'Cabang Utama';
+  const activeBranchName = activeOutlet?.name || 'Belum ada outlet';
 
   // Filters State
   const [searchTerm, setSearchTerm] = useState('');

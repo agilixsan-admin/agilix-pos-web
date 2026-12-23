@@ -61,7 +61,7 @@ export const AdjustmentCreateScreen: React.FC = () => {
     (outlets.length > 0 ? outlets[0].id : '');
   const activeOutlet =
     outlets.find((o) => o.id === effectiveOutletId) || currentOutlet;
-  const activeBranchName = activeOutlet?.name || 'Cabang Utama';
+  const activeBranchName = activeOutlet?.name || 'Belum ada outlet';
 
   // Step state: 1 = Form & Live Preview, 2 = Review & Confirm
   const [currentStep, setCurrentStep] = useState<1 | 2>(1);

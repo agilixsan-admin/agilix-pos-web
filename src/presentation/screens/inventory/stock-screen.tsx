@@ -107,7 +107,7 @@ export const StockScreen: React.FC = () => {
     }
   };
 
-  const activeBranchName = activeOutlet?.name || 'Cabang Utama';
+  const activeBranchName = activeOutlet?.name || 'Belum ada outlet';
 
   return (
     <div className="space-y-6 pb-16 max-w-7xl mx-auto">

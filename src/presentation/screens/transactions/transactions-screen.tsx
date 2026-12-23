@@ -71,7 +71,7 @@ export const TransactionsScreen: React.FC = () => {
     : (accessibleOutlets.find((o) => o.id === effectiveOutletId) || currentOutlet);
   const activeBranchName = isAllBranches
     ? 'Semua Cabang'
-    : (activeOutlet?.name || 'Cabang Terpilih');
+    : (activeOutlet?.name || 'Belum ada outlet');
 
   const outletOptions = useMemo(() => {
     const list: { value: string; label: string }[] = [];
@@ -177,7 +177,7 @@ export const TransactionsScreen: React.FC = () => {
     const rows = orders.map((o) => [
       `"${o.transaction?.transactionNumber || `TRX-${o.id.slice(0, 8).toUpperCase()}`}"`,
       `"${o.orderNumber || o.id.slice(0, 8)}"`,
-      `"${o.outlet?.name || activeBranchName}"`,
+      `"${o.outlet?.name || activeOutlet?.name || '-'}"`,
       `"${new Date(o.createdAt).toLocaleString('id-ID')}"`,
       `"${o.orderType}"`,
       `"${o.tableName || o.tableNumber || '-'}"`,
@@ -233,7 +233,7 @@ export const TransactionsScreen: React.FC = () => {
       <TransactionDetailView
         order={selectedOrder}
         onBack={() => setSelectedOrder(null)}
-        activeBranchName={selectedOrder.outlet?.name || activeBranchName}
+        activeBranchName={selectedOrder.outlet?.name || activeOutlet?.name}
       />
     );
   }

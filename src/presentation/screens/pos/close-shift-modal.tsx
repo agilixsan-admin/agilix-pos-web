@@ -70,7 +70,7 @@ export const CloseShiftModal: React.FC<CloseShiftModalProps> = ({
         setSummaryData({
           shift: closed,
           cashierName: currentShift.user?.name || 'Kasir',
-          outletName: currentShift.outlet?.name || 'Cabang',
+          outletName: currentShift.outlet?.name || '-',
           openedAt: currentShift.openedAt,
           closedAt: closed.closedAt || new Date().toISOString(),
           durationHours: 0,

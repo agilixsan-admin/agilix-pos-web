@@ -107,7 +107,7 @@ export const AdjustmentDetailScreen: React.FC = () => {
               </Badge>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                 <Store className="w-3 h-3" />
-                {adjustment.outlet?.name || 'Cabang Utama'}
+                {adjustment.outlet?.name || '-'}
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -311,7 +311,7 @@ export const AdjustmentDetailScreen: React.FC = () => {
                 <div>
                   <span className="text-slate-400 block font-medium">Outlet</span>
                   <span className="font-semibold text-slate-800 block">
-                    {adjustment.outlet?.name || 'Outlet Utama'}
+                    {adjustment.outlet?.name || '-'}
                   </span>
                 </div>
               </div>

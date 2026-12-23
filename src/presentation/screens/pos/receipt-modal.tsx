@@ -20,6 +20,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   taxName,
 }) => {
   const { tenant, currentOutlet, user } = useAuthStore();
+  const receiptOutletName = order.outlet?.name || currentOutlet?.name;
   const { data: posSettings } = usePosSettings(currentOutlet?.id);
   const {
     isConnected: isPrinterConnected,
@@ -53,7 +54,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
     try {
       await printReceipt(order, {
         businessName: tenant?.businessName || tenant?.name,
-        outletName: currentOutlet?.name,
+        outletName: order.outlet?.name || currentOutlet?.name,
         address: currentOutlet?.address,
         phone: currentOutlet?.phone,
         footerText: posSettings?.billFooterText,
@@ -181,7 +182,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
             <h3 className="font-bold text-sm tracking-wider uppercase">
               {tenant?.businessName || tenant?.name || 'AGILIX POS'}
             </h3>
-            <p className="text-[11px] text-slate-600">{currentOutlet?.name || 'Outlet Utama'}</p>
+            {receiptOutletName && <p className="text-[11px] text-slate-600">{receiptOutletName}</p>}
             {currentOutlet?.address && (
               <p className="text-[10px] text-slate-500">{currentOutlet.address}</p>
             )}

@@ -74,7 +74,7 @@ export const TransactionDetailView: React.FC<TransactionDetailViewProps> = ({
     }
   };
 
-  const branchName = order.outlet?.name || activeBranchName || currentOutlet?.name || 'Cabang Utama';
+  const branchName = order.outlet?.name || activeBranchName || currentOutlet?.name || '';
 
   return (
     <div className="space-y-5 pb-12">
@@ -96,10 +96,12 @@ export const TransactionDetailView: React.FC<TransactionDetailViewProps> = ({
               <Badge variant={order.status === 'COMPLETED' ? 'success' : order.status === 'PENDING' ? 'warning' : 'danger'}>
                 {order.status === 'COMPLETED' ? 'Selesai' : order.status === 'PENDING' ? 'Berjalan' : 'Dibatalkan'}
               </Badge>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <Store className="w-3 h-3" />
-                {branchName}
-              </span>
+              {branchName && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <Store className="w-3 h-3" />
+                  {branchName}
+                </span>
+              )}
             </div>
             <p className="text-xs text-slate-500 mt-0.5 font-mono">
               {order.transaction?.transactionNumber || `TRX-${order.id.slice(0, 8).toUpperCase()}`} • Order #{order.orderNumber || order.id.slice(0, 8)}
@@ -418,7 +420,7 @@ export const TransactionDetailView: React.FC<TransactionDetailViewProps> = ({
                 <h4 className="font-bold text-xs uppercase tracking-wider">
                   {tenant?.businessName || tenant?.name || 'AGILIX POS'}
                 </h4>
-                <p className="text-[10px] text-slate-500">{currentOutlet?.name || 'Outlet Utama'}</p>
+                {branchName && <p className="text-[10px] text-slate-500">{branchName}</p>}
                 <p className="text-[9px] text-slate-400">
                   {new Date(order.createdAt).toLocaleString('id-ID')}
                 </p>

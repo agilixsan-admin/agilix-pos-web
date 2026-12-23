@@ -917,7 +917,7 @@ export const PrintersScreen: React.FC = () => {
                 <h2 className="text-base font-bold text-slate-900">
                   Aturan Routing Kategori Pesanan
                 </h2>
-                <Badge variant="info">{activeOutlet?.name || 'Cabang Terpilih'}</Badge>
+                <Badge variant="info">{activeOutlet?.name || 'Belum ada outlet'}</Badge>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
                 Tentukan printer tujuan (Dapur, Bar, atau Kasir) untuk setiap kategori menu saat pesanan dikirim.
@@ -1220,7 +1220,7 @@ export const PrintersScreen: React.FC = () => {
 
               <div className="text-[11px] text-slate-500 flex items-center justify-between">
                 <span>Simulasi Cabang:</span>
-                <span className="font-semibold text-slate-800">{activeOutlet?.name || 'Outlet Utama'}</span>
+                <span className="font-semibold text-slate-800">{activeOutlet?.name || '-'}</span>
               </div>
 
               {/* Thermal Paper Look Container */}
@@ -1252,7 +1252,7 @@ export const PrintersScreen: React.FC = () => {
                       {tenant?.businessName || tenant?.name || 'AGILIX POS'}
                     </h4>
                     <p className="text-[10px] text-slate-600 font-sans font-medium">
-                      {activeOutlet?.name || 'Outlet Utama'}
+                      {activeOutlet?.name}
                     </p>
                     <p className="text-[9px] text-slate-500">
                       {activeOutlet?.address || 'Alamat Cabang Outlet'}
@@ -1357,7 +1357,7 @@ export const PrintersScreen: React.FC = () => {
           <div className="p-3 bg-teal-50 border border-teal-200/80 rounded-xl flex items-center gap-2 text-xs text-[#0D5C53] font-medium">
             <Store className="w-4 h-4 text-[#0D5C53] shrink-0" />
             <span>
-              Cabang Penempatan: <strong>{activeOutlet?.name || 'Cabang Terpilih'}</strong>
+              Cabang Penempatan: <strong>{activeOutlet?.name || 'Belum ada outlet'}</strong>
             </span>
           </div>
 

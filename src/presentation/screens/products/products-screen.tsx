@@ -168,7 +168,7 @@ export const ProductsScreen: React.FC = () => {
             </div>
             <div>
               <p className="font-bold text-slate-900">
-                Mode Cabang: {outlets.find((o) => o.id === selectedOutletId)?.name || 'Cabang Terpilih'}
+                Mode Cabang: {outlets.find((o) => o.id === selectedOutletId)?.name || 'Belum ada outlet'}
               </p>
               <p className="text-slate-600 text-[11px] mt-0.5">
                 Klik tombol toggle status di tabel untuk mengaktifkan atau menonaktifkan penjualan menu di cabang ini secara instan.

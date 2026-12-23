@@ -41,7 +41,7 @@ export const OpnameScreen: React.FC = () => {
   const effectiveOutletId = isAllBranches ? undefined : selectedOutletId;
   const activeBranchName = isAllBranches
     ? 'Semua Cabang'
-    : outlets.find((o) => o.id === selectedOutletId)?.name || currentOutlet?.name || 'Cabang Terpilih';
+    : outlets.find((o) => o.id === selectedOutletId)?.name || currentOutlet?.name || 'Belum ada outlet';
 
   // Filters State
   const [searchTerm, setSearchTerm] = useState('');

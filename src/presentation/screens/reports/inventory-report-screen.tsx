@@ -47,7 +47,7 @@ export const InventoryReportScreen: React.FC = () => {
   const effectiveOutletId = isAllBranches ? undefined : selectedOutletId || undefined;
   const activeBranchName = isAllBranches
     ? 'Semua Cabang'
-    : accessibleOutlets.find((o) => o.id === selectedOutletId)?.name || currentOutlet?.name || 'Cabang Terpilih';
+    : accessibleOutlets.find((o) => o.id === selectedOutletId)?.name || currentOutlet?.name || 'Belum ada outlet';
 
   const outletOptions = useMemo(() => {
     const list: { value: string; label: string }[] = [];

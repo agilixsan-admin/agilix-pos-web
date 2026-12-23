@@ -351,7 +351,7 @@ export const ExpensesScreen: React.FC = () => {
                       })}
                     </td>
                     <td className="py-3 text-slate-700 font-medium">
-                      {e.outlet?.name || 'Outlet Utama'}
+                      {e.outlet?.name || '-'}
                     </td>
                     <td className="py-3">
                       <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">

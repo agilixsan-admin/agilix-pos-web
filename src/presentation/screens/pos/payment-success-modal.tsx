@@ -88,7 +88,7 @@ export const PaymentSuccessModal: React.FC<PaymentSuccessModalProps> = ({
     try {
       await printReceipt(order, {
         businessName: tenant?.businessName || tenant?.name,
-        outletName: currentOutlet?.name,
+        outletName: order.outlet?.name || currentOutlet?.name,
         address: currentOutlet?.address,
         phone: currentOutlet?.phone,
         footerText: posSettings?.billFooterText,
@@ -346,7 +346,9 @@ export const PaymentSuccessModal: React.FC<PaymentSuccessModalProps> = ({
                     <h5 className="font-bold text-sm tracking-wider uppercase">
                       {tenant?.businessName || tenant?.name || 'AGILIX POS'}
                     </h5>
-                    <p className="text-[10px] text-slate-500">{currentOutlet?.name || 'Outlet Utama'}</p>
+                    {(order.outlet?.name || currentOutlet?.name) && (
+                      <p className="text-[10px] text-slate-500">{order.outlet?.name || currentOutlet?.name}</p>
+                    )}
                     <p className="text-[9px] text-slate-400">
                       {new Date(order.createdAt || Date.now()).toLocaleString('id-ID')}
                     </p>
