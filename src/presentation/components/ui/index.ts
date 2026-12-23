@@ -17,3 +17,4 @@ export * from './confirm-dialog-store';
 export * from './rupiah-input';
 export * from './multi-outlet-select';
 export * from './password-checklist';
+export * from './no-outlet-state';

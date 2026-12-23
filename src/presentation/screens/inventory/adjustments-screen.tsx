@@ -26,13 +26,16 @@ import {
   LoadingState,
   CustomSelect,
   CustomDatePicker,
+  NoOutletState,
 } from '@presentation/components/ui';
+import { useHasNoOutlet } from '@domain/hooks';
 import { formatRupiah, formatDateTime } from '@utils/formatters';
 
 // Matches the previous Intl IDR currency output: max 2 decimals, sign before symbol.
 const CURRENCY_OPTS = { maximumFractionDigits: 2, signBeforeSymbol: true } as const;
 
 export const AdjustmentsScreen: React.FC = () => {
+  const hasNoOutlet = useHasNoOutlet();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const currentOutlet = useAuthStore((state) => state.currentOutlet);
@@ -98,6 +101,10 @@ export const AdjustmentsScreen: React.FC = () => {
     totalOut: adjustments.filter((a: StockAdjustment) => a.type === 'OUT').length,
     totalLossValue: 0,
   };
+
+  if (hasNoOutlet) {
+    return <NoOutletState title="Penyesuaian Stok" />;
+  }
 
   return (
     <div className="space-y-6 pb-16 max-w-7xl mx-auto">

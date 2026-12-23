@@ -29,10 +29,13 @@ import {
   EmptyState,
   LoadingState,
   CustomSelect,
+  NoOutletState,
 } from '@presentation/components/ui';
+import { useHasNoOutlet } from '@domain/hooks';
 import { formatRupiah, formatDate } from '@utils/formatters';
 
 export const StockDetailScreen: React.FC = () => {
+  const hasNoOutlet = useHasNoOutlet();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -158,6 +161,10 @@ export const StockDetailScreen: React.FC = () => {
       </span>
     );
   };
+
+  if (hasNoOutlet) {
+    return <NoOutletState title="Detail Stok" />;
+  }
 
   if (loadingItem) {
     return <LoadingState message="Memuat rincian stok item..." />;

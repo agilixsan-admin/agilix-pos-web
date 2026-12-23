@@ -27,10 +27,13 @@ import {
   LoadingState,
   CustomSelect,
   CustomDatePicker,
+  NoOutletState,
 } from '@presentation/components/ui';
+import { useHasNoOutlet } from '@domain/hooks';
 import { formatDate } from '@utils/formatters';
 
 export const OpnameScreen: React.FC = () => {
+  const hasNoOutlet = useHasNoOutlet();
   const navigate = useNavigate();
   const currentOutlet = useAuthStore((state) => state.currentOutlet);
   const { data: outlets = [] } = useOutlets();
@@ -118,6 +121,10 @@ export const OpnameScreen: React.FC = () => {
         );
     }
   };
+
+  if (hasNoOutlet) {
+    return <NoOutletState title="Stock Opname" />;
+  }
 
   return (
     <div className="space-y-6 pb-16 max-w-7xl mx-auto">

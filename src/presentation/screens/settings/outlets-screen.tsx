@@ -40,6 +40,8 @@ export const OutletsScreen: React.FC = () => {
   // Global auth state
   const currentOutlet = useAuthStore((state) => state.currentOutlet);
   const setCurrentOutlet = useAuthStore((state) => state.setCurrentOutlet);
+  const addOutletToSession = useAuthStore((state) => state.addOutlet);
+  const removeOutletFromSession = useAuthStore((state) => state.removeOutlet);
 
   // Queries & Mutations
   const { data: outlets = [], isLoading: loading, refetch } = useOutlets();
@@ -170,6 +172,8 @@ export const OutletsScreen: React.FC = () => {
         email: normalizeEmail(newOutletData.email) || undefined,
       });
 
+      // Make the new outlet usable right away (POS, reports) without signing in again
+      addOutletToSession(created);
       setIsAddModalOpen(false);
       setNewOutletData({ name: '', address: '', phone: '', email: '' });
       setSelectedOutletId(created.id);
@@ -213,6 +217,7 @@ export const OutletsScreen: React.FC = () => {
 
     try {
       await deleteOutletMutation.mutateAsync(targetOutlet.id);
+      removeOutletFromSession(targetOutlet.id);
 
       // Find the next available outlet to switch to
       const remainingOutlets = outlets.filter((o) => o.id !== targetOutlet.id);

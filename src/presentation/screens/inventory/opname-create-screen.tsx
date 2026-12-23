@@ -23,10 +23,13 @@ import {
   FormTextarea,
   Badge,
   FormDatePicker,
+  NoOutletState,
 } from '@presentation/components/ui';
+import { useHasNoOutlet } from '@domain/hooks';
 import { formatDate } from '@utils/formatters';
 
 export const OpnameCreateScreen: React.FC = () => {
+  const hasNoOutlet = useHasNoOutlet();
   const navigate = useNavigate();
   const currentOutlet = useAuthStore((state) => state.currentOutlet);
   const { data: outlets = [] } = useOutlets();
@@ -141,6 +144,10 @@ export const OpnameCreateScreen: React.FC = () => {
       setFormError(errorMsg);
     }
   };
+
+  if (hasNoOutlet) {
+    return <NoOutletState title="Buat Stock Opname" />;
+  }
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto pb-16">

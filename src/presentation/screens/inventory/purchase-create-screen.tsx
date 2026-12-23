@@ -26,7 +26,9 @@ import {
   FormDatePicker,
   toast,
   RupiahInput,
+  NoOutletState,
 } from '@presentation/components/ui';
+import { useHasNoOutlet } from '@domain/hooks';
 import type { ApiErrorLike } from '@model/Api';
 import { formatRupiah } from '@utils/formatters';
 
@@ -43,6 +45,7 @@ interface PurchaseFormItem {
 }
 
 export const PurchaseCreateScreen: React.FC = () => {
+  const hasNoOutlet = useHasNoOutlet();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const currentOutlet = useAuthStore((state) => state.currentOutlet);
@@ -276,6 +279,10 @@ export const PurchaseCreateScreen: React.FC = () => {
       toast.error(errorMsg);
     }
   };
+
+  if (hasNoOutlet) {
+    return <NoOutletState title="Buat Pesanan Pembelian" />;
+  }
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-16">

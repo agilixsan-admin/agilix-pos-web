@@ -5,3 +5,4 @@ export * from './use-barcode-scanner';
 export * from './use-local-storage';
 export * from './use-responsive';
 export * from './queries';
+export * from './use-has-no-outlet';

@@ -35,10 +35,13 @@ import {
   CustomSelect,
   toast,
   confirmDialog,
+  NoOutletState,
 } from '@presentation/components/ui';
+import { useHasNoOutlet } from '@domain/hooks';
 import type { ApiErrorLike } from '@model/Api';
 
 export const AdjustmentCreateScreen: React.FC = () => {
+  const hasNoOutlet = useHasNoOutlet();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const currentOutlet = useAuthStore((state) => state.currentOutlet);
@@ -290,6 +293,10 @@ export const AdjustmentCreateScreen: React.FC = () => {
       return dt;
     }
   };
+
+  if (hasNoOutlet) {
+    return <NoOutletState title="Buat Adjustment" />;
+  }
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-20">

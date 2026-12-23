@@ -22,9 +22,12 @@ import {
   Button,
   LoadingState,
   CustomSelect,
+  NoOutletState,
 } from '@presentation/components/ui';
+import { useHasNoOutlet } from '@domain/hooks';
 
 export const FinancialReportsScreen: React.FC = () => {
+  const hasNoOutlet = useHasNoOutlet();
   const user = useAuthStore((state) => state.user);
   const userOutlets = useAuthStore((state) => state.outlets);
   const currentOutlet = useAuthStore((state) => state.currentOutlet);
@@ -112,6 +115,10 @@ export const FinancialReportsScreen: React.FC = () => {
   const handlePrint = () => {
     window.print();
   };
+
+  if (hasNoOutlet) {
+    return <NoOutletState title="Laporan Keuangan Standar Akuntansi" />;
+  }
 
   return (
     <div className="space-y-6 pb-16 max-w-7xl mx-auto">

@@ -23,10 +23,13 @@ import {
   EmptyState,
   LoadingState,
   CustomSelect,
+  NoOutletState,
 } from '@presentation/components/ui';
+import { useHasNoOutlet } from '@domain/hooks';
 import { formatRupiah } from '@utils/formatters';
 
 export const StockScreen: React.FC = () => {
+  const hasNoOutlet = useHasNoOutlet();
   const navigate = useNavigate();
   const currentOutlet = useAuthStore((state) => state.currentOutlet);
   const { data: outlets = [] } = useOutlets();
@@ -108,6 +111,10 @@ export const StockScreen: React.FC = () => {
   };
 
   const activeBranchName = activeOutlet?.name || 'Belum ada outlet';
+
+  if (hasNoOutlet) {
+    return <NoOutletState title="Monitoring Stok Fisik" />;
+  }
 
   return (
     <div className="space-y-6 pb-16 max-w-7xl mx-auto">

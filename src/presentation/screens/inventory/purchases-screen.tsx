@@ -26,10 +26,13 @@ import {
   LoadingState,
   CustomSelect,
   CustomDatePicker,
+  NoOutletState,
 } from '@presentation/components/ui';
+import { useHasNoOutlet } from '@domain/hooks';
 import { formatRupiah, formatDate } from '@utils/formatters';
 
 export const PurchasesScreen: React.FC = () => {
+  const hasNoOutlet = useHasNoOutlet();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const currentOutlet = useAuthStore((state) => state.currentOutlet);
@@ -137,6 +140,10 @@ export const PurchasesScreen: React.FC = () => {
         );
     }
   };
+
+  if (hasNoOutlet) {
+    return <NoOutletState title="Pembelian Bahan & Kemasan" />;
+  }
 
   return (
     <div className="space-y-6 pb-16 max-w-7xl mx-auto">

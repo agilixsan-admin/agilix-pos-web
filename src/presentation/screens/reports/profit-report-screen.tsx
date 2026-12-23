@@ -16,9 +16,12 @@ import {
   LoadingState,
   EmptyState,
   CustomSelect,
+  NoOutletState,
 } from '@presentation/components/ui';
+import { useHasNoOutlet } from '@domain/hooks';
 
 export const ProfitReportScreen: React.FC = () => {
+  const hasNoOutlet = useHasNoOutlet();
   const user = useAuthStore((state) => state.user);
   const userOutlets = useAuthStore((state) => state.outlets);
   const currentOutlet = useAuthStore((state) => state.currentOutlet);
@@ -91,6 +94,10 @@ export const ProfitReportScreen: React.FC = () => {
 
   const totalRevenue = Number(reportData?.summary?.totalRevenue || 0);
   const byProduct = reportData?.byProduct || [];
+
+  if (hasNoOutlet) {
+    return <NoOutletState title="Laporan Profit & Margin Penjualan" />;
+  }
 
   return (
     <div className="space-y-6 pb-16 max-w-7xl mx-auto">

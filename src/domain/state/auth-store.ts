@@ -20,6 +20,10 @@ interface AuthStoreState {
     refreshToken?: string;
   }) => void;
   setCurrentOutlet: (outlet: Outlet) => void;
+  /** Keep the session's outlet list in step after creating an outlet. */
+  addOutlet: (outlet: Outlet) => void;
+  /** Keep the session's outlet list in step after deleting an outlet. */
+  removeOutlet: (outletId: string) => void;
   setTokens: (accessToken: string, refreshToken?: string) => void;
   setTenantLocked: (locked: boolean) => void;
   logout: () => void;
@@ -68,6 +72,24 @@ export const useAuthStore = create<AuthStoreState>()(
       },
 
       setCurrentOutlet: (outlet) => set({ currentOutlet: outlet }),
+
+      addOutlet: (outlet) =>
+        set((state) => ({
+          outlets: state.outlets.some((o) => o.id === outlet.id)
+            ? state.outlets
+            : [...state.outlets, outlet],
+          currentOutlet: state.currentOutlet || outlet,
+        })),
+
+      removeOutlet: (outletId) =>
+        set((state) => {
+          const outlets = state.outlets.filter((o) => o.id !== outletId);
+          return {
+            outlets,
+            currentOutlet:
+              state.currentOutlet?.id === outletId ? outlets[0] || null : state.currentOutlet,
+          };
+        }),
 
       setTokens: (accessToken, refreshToken) =>
         set((state) => ({
