@@ -390,10 +390,12 @@ export const TableFloorView: React.FC<TableFloorViewProps> = ({
                               <Clock className="w-3 h-3 shrink-0" />
                               <span>
                                 {activeOrder.items?.length || 0} Menu •{' '}
-                                {new Date(activeOrder.createdAt || Date.now()).toLocaleTimeString('id-ID', {
-                                  hour: '2-digit',
-                                  minute: '2-digit',
-                                })}
+                                {activeOrder.createdAt
+                                  ? new Date(activeOrder.createdAt).toLocaleTimeString('id-ID', {
+                                      hour: '2-digit',
+                                      minute: '2-digit',
+                                    })
+                                  : '-'}
                               </span>
                             </div>
                           </div>

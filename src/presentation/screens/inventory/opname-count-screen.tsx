@@ -96,11 +96,13 @@ export const OpnameCountScreen: React.FC = () => {
     }));
   };
 
+  const opnameItems = opname?.items;
+
   // Filtered Items
   const filteredItems = useMemo(() => {
-    if (!opname?.items) return [];
+    if (!opnameItems) return [];
 
-    return opname.items.filter((item) => {
+    return opnameItems.filter((item) => {
       const currentCount = countsMap[item.inventoryItemId];
       const actualVal = currentCount?.actualStock !== '' && currentCount?.actualStock !== undefined
         ? Number(currentCount.actualStock)
@@ -131,20 +133,20 @@ export const OpnameCountScreen: React.FC = () => {
 
       return matchesSearch && matchesType && matchesStatus;
     });
-  }, [opname?.items, countsMap, searchTerm, typeFilter, statusFilter]);
+  }, [opnameItems, countsMap, searchTerm, typeFilter, statusFilter]);
 
   // Summary Metrics (live calculated)
   const metrics = useMemo(() => {
-    if (!opname?.items) {
+    if (!opnameItems) {
       return { total: 0, counted: 0, matched: 0, difference: 0, percentage: 0 };
     }
 
-    const total = opname.items.length;
+    const total = opnameItems.length;
     let counted = 0;
     let matched = 0;
     let difference = 0;
 
-    opname.items.forEach((item) => {
+    opnameItems.forEach((item) => {
       const currentCount = countsMap[item.inventoryItemId];
       if (currentCount && currentCount.actualStock !== '' && currentCount.actualStock !== undefined) {
         counted++;
@@ -160,7 +162,7 @@ export const OpnameCountScreen: React.FC = () => {
 
     const percentage = total > 0 ? Math.round((counted / total) * 100) : 0;
     return { total, counted, matched, difference, percentage };
-  }, [opname?.items, countsMap]);
+  }, [opnameItems, countsMap]);
 
   // Save Progress
   const handleSaveProgress = async (): Promise<boolean> => {

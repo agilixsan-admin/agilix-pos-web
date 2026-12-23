@@ -32,6 +32,16 @@ const parseRupiahString = (val: string): number => {
   return parseInt(cleaned, 10);
 };
 
+const formatDisplayValue = (
+  val: number | string | undefined | null,
+  allowZero: boolean
+): string => {
+  if (val === undefined || val === null || val === '') return '';
+  const num = typeof val === 'number' ? Math.round(val) : parseRupiahString(String(val));
+  if (num === 0) return allowZero ? '0' : '';
+  return formatRupiahString(num);
+};
+
 export const RupiahInput = forwardRef<HTMLInputElement, RupiahInputProps>(({
   label,
   error,
@@ -63,17 +73,10 @@ export const RupiahInput = forwardRef<HTMLInputElement, RupiahInputProps>(({
     }
   };
 
-  const getFormattedValue = (val: number | string | undefined | null) => {
-    if (val === undefined || val === null || val === '') return '';
-    const num = typeof val === 'number' ? Math.round(val) : parseRupiahString(String(val));
-    if (num === 0) return allowZero ? '0' : '';
-    return formatRupiahString(num);
-  };
-
-  const [displayValue, setDisplayValue] = useState<string>(() => getFormattedValue(value));
+  const [displayValue, setDisplayValue] = useState<string>(() => formatDisplayValue(value, allowZero));
 
   useEffect(() => {
-    setDisplayValue(getFormattedValue(value));
+    setDisplayValue(formatDisplayValue(value, allowZero));
   }, [value, allowZero]);
 
   useEffect(() => {

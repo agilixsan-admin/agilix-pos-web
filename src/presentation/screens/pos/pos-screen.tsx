@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import type { Product, Variant } from '@model/Product';
 import type { Table } from '@model/Settings';
 import type { Order, OrderType } from '@model/Order';
@@ -75,10 +75,12 @@ const getProductInitials = (name?: string): string => {
 export const PosScreen: React.FC = () => {
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const { currentOutlet, setCurrentOutlet } = useAuthStore();
-  const { data: rawOutlets = [], isSuccess: outletsLoaded } = useOutlets();
-  const outlets = Array.isArray(rawOutlets) && rawOutlets.length > 0
-    ? rawOutlets
-    : useAuthStore.getState().outlets || [];
+  const { data: rawOutlets, isSuccess: outletsLoaded } = useOutlets();
+  const sessionOutlets = useAuthStore((state) => state.outlets);
+  const outlets = useMemo(
+    () => (Array.isArray(rawOutlets) && rawOutlets.length > 0 ? rawOutlets : sessionOutlets || []),
+    [rawOutlets, sessionOutlets]
+  );
 
   const effectiveOutlet = currentOutlet || (outlets.length > 0 ? outlets[0] : null);
 

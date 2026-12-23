@@ -127,7 +127,7 @@ export const OutletsScreen: React.FC = () => {
     if (!selectedOutletId || !validate()) return;
 
     try {
-      const updated = await updateOutletMutation.mutateAsync({
+      await updateOutletMutation.mutateAsync({
         id: selectedOutletId,
         data: {
           name: formData.name.trim(),
@@ -275,8 +275,6 @@ export const OutletsScreen: React.FC = () => {
   if (loading && outlets.length === 0) {
     return <LoadingState message="Loading outlet details..." />;
   }
-
-  const activeOutlet = outlets.find((o) => o.id === selectedOutletId) || outlets[0];
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-16">

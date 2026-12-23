@@ -2,13 +2,9 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { inventoryService } from '@domain/services/inventory-service';
 import type {
   RawMaterial,
-  InventoryCategory,
   PackagingItem,
-  PackagingCategory,
   Supplier,
   SupplierPayload,
-  Purchase,
-  PurchasePayment,
   CreatePurchasePaymentPayload,
   CreatePurchasePayload,
   UpdatePurchasePayload,

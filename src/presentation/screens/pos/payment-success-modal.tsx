@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useEffectEvent } from 'react';
 import type { Order } from '@model/Order';
 import { useAuthStore } from '@domain/state/auth-store';
 import { usePrinterStore } from '@domain/state/printer-store';
@@ -128,12 +128,17 @@ export const PaymentSuccessModal: React.FC<PaymentSuccessModalProps> = ({
     }
   };
 
-  // Auto-print receipt if printer is connected and autoPrint option is enabled
+  // Auto-print receipt if printer is connected and autoPrint option is enabled.
+  // An effect event, so the effect re-runs only when these flags change.
+  const autoPrintReceipt = useEffectEvent(() => {
+    handleDirectPrint();
+  });
+
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     if (isOpen && autoPrintOnPayment && isPrinterConnected) {
       timer = setTimeout(() => {
-        handleDirectPrint();
+        autoPrintReceipt();
       }, 400);
     }
     return () => clearTimeout(timer);
@@ -350,7 +355,7 @@ export const PaymentSuccessModal: React.FC<PaymentSuccessModalProps> = ({
                       <p className="text-[10px] text-slate-500">{order.outlet?.name || currentOutlet?.name}</p>
                     )}
                     <p className="text-[9px] text-slate-400">
-                      {new Date(order.createdAt || Date.now()).toLocaleString('id-ID')}
+                      {order.createdAt ? new Date(order.createdAt).toLocaleString('id-ID') : '-'}
                     </p>
                   </div>
 

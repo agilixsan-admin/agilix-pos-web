@@ -43,9 +43,11 @@ export const OpnameReviewScreen: React.FC = () => {
   const [finalNotes, setFinalNotes] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
+  const opnameItems = opname?.items;
+
   // KPI Metrics Calculation
   const metrics = useMemo(() => {
-    if (!opname?.items) {
+    if (!opnameItems) {
       return {
         totalItems: 0,
         countedItems: 0,
@@ -55,13 +57,13 @@ export const OpnameReviewScreen: React.FC = () => {
       };
     }
 
-    const totalItems = opname.items.length;
+    const totalItems = opnameItems.length;
     let countedItems = 0;
     let matchedItems = 0;
     let differenceItems = 0;
     let totalDifferenceValue = 0;
 
-    opname.items.forEach((item) => {
+    opnameItems.forEach((item) => {
       if (item.actualStock !== null && item.actualStock !== undefined) {
         countedItems++;
         const actual = Number(item.actualStock);
@@ -85,11 +87,11 @@ export const OpnameReviewScreen: React.FC = () => {
       differenceItems,
       totalDifferenceValue,
     };
-  }, [opname?.items]);
+  }, [opnameItems]);
 
   // Tab Item Counts for badge preview
   const tabCounts = useMemo(() => {
-    if (!opname?.items) {
+    if (!opnameItems) {
       return { all: 0, difference: 0, match: 0, rawMaterial: 0, packaging: 0 };
     }
 
@@ -98,7 +100,7 @@ export const OpnameReviewScreen: React.FC = () => {
     let rawMaterial = 0;
     let packaging = 0;
 
-    opname.items.forEach((item) => {
+    opnameItems.forEach((item) => {
       const isCounted = item.actualStock !== null && item.actualStock !== undefined;
       const actual = isCounted ? Number(item.actualStock) : null;
       const sys = Number(item.systemStock);
@@ -113,19 +115,19 @@ export const OpnameReviewScreen: React.FC = () => {
     });
 
     return {
-      all: opname.items.length,
+      all: opnameItems.length,
       difference,
       match,
       rawMaterial,
       packaging,
     };
-  }, [opname?.items]);
+  }, [opnameItems]);
 
   // Filtered Review Items
   const filteredItems = useMemo(() => {
-    if (!opname?.items) return [];
+    if (!opnameItems) return [];
 
-    return opname.items.filter((item) => {
+    return opnameItems.filter((item) => {
       // Search
       const matchesSearch =
         !searchTerm ||
@@ -152,7 +154,7 @@ export const OpnameReviewScreen: React.FC = () => {
 
       return matchesSearch && matchesTab;
     });
-  }, [opname?.items, searchTerm, activeTab]);
+  }, [opnameItems, searchTerm, activeTab]);
 
   // Finalize Submission
   const handleFinalize = async () => {

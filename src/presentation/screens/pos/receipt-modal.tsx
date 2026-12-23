@@ -202,10 +202,12 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
             <div className="flex justify-between">
               <span>Waktu:</span>
               <span>
-                {new Date(order.createdAt || Date.now()).toLocaleDateString('id-ID', {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
+                {order.createdAt
+                  ? new Date(order.createdAt).toLocaleDateString('id-ID', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })
+                  : '-'}
               </span>
             </div>
             <div className="flex justify-between">

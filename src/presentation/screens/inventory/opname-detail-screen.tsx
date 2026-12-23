@@ -71,11 +71,13 @@ export const OpnameDetailScreen: React.FC = () => {
     }
   };
 
+  const opnameItems = opname?.items;
+
   // Filtered Items
   const filteredItems = useMemo(() => {
-    if (!opname?.items) return [];
+    if (!opnameItems) return [];
 
-    return opname.items.filter((item) => {
+    return opnameItems.filter((item) => {
       const isCounted = item.actualStock !== null && item.actualStock !== undefined;
       const actual = isCounted ? Number(item.actualStock) : null;
       const sys = Number(item.systemStock);
@@ -105,7 +107,7 @@ export const OpnameDetailScreen: React.FC = () => {
 
       return matchesSearch && matchesType && matchesStatus;
     });
-  }, [opname?.items, searchTerm, typeFilter, statusFilter]);
+  }, [opnameItems, searchTerm, typeFilter, statusFilter]);
 
   if (isLoading) {
     return (
