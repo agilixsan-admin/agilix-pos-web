@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import type { RawMaterial, PackagingItem } from '@model/Inventory';
 import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -118,19 +119,19 @@ export const PurchaseEditScreen: React.FC = () => {
 
   // Add Item Row
   const handleAddItem = () => {
-    let defaultItem = rawMaterials[0];
+    let defaultItem: RawMaterial | PackagingItem | undefined = rawMaterials[0];
     let type: 'RAW_MATERIAL' | 'PACKAGING' = 'RAW_MATERIAL';
 
     if (!defaultItem && packagingItems.length > 0) {
-      defaultItem = packagingItems[0] as any;
+      defaultItem = packagingItems[0];
       type = 'PACKAGING';
     }
 
     const defaultCost = Number(defaultItem?.unitCost || defaultItem?.costPrice || 0);
     const defaultItemId = defaultItem
-      ? (defaultItem as any).inventoryItemId || defaultItem.id
+      ? defaultItem.inventoryItemId || defaultItem.id
       : '';
-    const defaultUnit = defaultItem?.unit || (defaultItem as any)?.inventoryItem?.unit || 'pcs';
+    const defaultUnit = defaultItem?.unit || defaultItem?.inventoryItem?.unit || 'pcs';
 
     const newItem: PurchaseFormItem = {
       tempId: Math.random().toString(36).substring(2, 9),
@@ -163,15 +164,15 @@ export const PurchaseEditScreen: React.FC = () => {
     setItems(
       items.map((item) => {
         if (item.tempId !== tempId) return item;
-        const itemId = firstOption ? ((firstOption as any).inventoryItemId || firstOption.id) : '';
-        const defaultCost = Number(firstOption?.unitCost || (firstOption as any)?.costPrice || 0);
-        const resolvedUnit = firstOption?.unit || (firstOption as any)?.inventoryItem?.unit || 'pcs';
+        const itemId = firstOption ? (firstOption.inventoryItemId || firstOption.id) : '';
+        const defaultCost = Number(firstOption?.unitCost || firstOption?.costPrice || 0);
+        const resolvedUnit = firstOption?.unit || firstOption?.inventoryItem?.unit || 'pcs';
         return {
           ...item,
           itemType: newType,
           inventoryItemId: itemId,
           itemName: firstOption?.name || '',
-          sku: firstOption?.sku || (firstOption as any)?.code || '',
+          sku: firstOption?.sku || firstOption?.code || '',
           unit: resolvedUnit,
           systemStock: Number(firstOption?.currentStock || 0),
           quantityOrdered: item.quantityOrdered || 1,
@@ -187,20 +188,20 @@ export const PurchaseEditScreen: React.FC = () => {
       items.map((item) => {
         if (item.tempId !== tempId) return item;
 
-        let selected: any;
+        let selected: RawMaterial | PackagingItem | undefined;
         if (item.itemType === 'RAW_MATERIAL') {
           selected = rawMaterials.find((m) => m.id === selectedId);
         } else {
           selected = packagingItems.find(
-            (p) => p.id === selectedId || (p as any).inventoryItemId === selectedId
+            (p) => p.id === selectedId || p.inventoryItemId === selectedId
           );
         }
 
         if (!selected) return item;
 
-        const resolvedInventoryItemId = (selected as any).inventoryItemId || selected.id;
+        const resolvedInventoryItemId = selected.inventoryItemId || selected.id;
         const defaultCost = Number(selected.unitCost || selected.costPrice || 0);
-        const resolvedUnit = selected.unit || (selected as any).inventoryItem?.unit || 'pcs';
+        const resolvedUnit = selected.unit || selected.inventoryItem?.unit || 'pcs';
 
         return {
           ...item,
@@ -208,7 +209,7 @@ export const PurchaseEditScreen: React.FC = () => {
           itemName: selected.name,
           sku: selected.sku || selected.code || '',
           unit: resolvedUnit,
-          systemStock: Number(selected.currentStock || (selected as any).inventoryItem?.stocks?.[0]?.quantity || 0),
+          systemStock: Number(selected.currentStock || selected.inventoryItem?.stocks?.[0]?.quantity || 0),
           totalPrice: (item.quantityOrdered || 1) * defaultCost,
         };
       })
@@ -521,7 +522,7 @@ export const PurchaseEditScreen: React.FC = () => {
                               value={item.inventoryItemId}
                               placeholder="-- Pilih Item --"
                               onChange={(val) => handleItemSelect(item.tempId, val)}
-                              options={availableOptions.map((opt: any) => ({
+                              options={availableOptions.map((opt) => ({
                                 value: opt.inventoryItemId || opt.id,
                                 label: `${opt.name} (${opt.unit || opt.inventoryItem?.unit || 'pcs'})`,
                               }))}

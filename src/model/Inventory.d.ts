@@ -23,6 +23,25 @@ export interface PackagingCategory {
   updatedAt?: string;
 }
 
+/** One outlet's stock row of an inventory item. Quantities may arrive as decimal strings. */
+export interface InventoryStockEntry {
+  id?: string;
+  outletId: string;
+  quantity: number | string;
+}
+
+/** The shared inventory record behind a raw material or packaging item. */
+export interface InventoryItem {
+  id: string;
+  itemType?: 'RAW_MATERIAL' | 'PACKAGING' | string;
+  name?: string;
+  sku?: string | null;
+  unit?: string;
+  unitCost?: number | string;
+  minimumStock?: number | string;
+  stocks?: InventoryStockEntry[];
+}
+
 export interface RawMaterial {
   id: string;
   tenantId: string;
@@ -45,6 +64,8 @@ export interface RawMaterial {
   createdAt?: string;
   updatedAt?: string;
   stocks?: { outletId: string; quantity: number }[];
+  inventoryItemId?: string;
+  inventoryItem?: InventoryItem;
 }
 
 export interface PackagingItem {

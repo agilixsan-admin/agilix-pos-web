@@ -1,3 +1,5 @@
+import type { InventoryItem } from './Inventory';
+
 export interface Category {
   id: string;
   name: string;
@@ -25,6 +27,13 @@ export interface Variant {
   availableStock?: number;
   missingIngredients?: string[];
   recipes?: RecipeItem[];
+  packagings?: PackagingLink[];
+}
+
+/** A packaging used by a product or variant. Older payloads name the id materialId. */
+export interface PackagingLink {
+  packagingId?: string;
+  materialId?: string;
 }
 
 export interface RecipeItem {
@@ -35,6 +44,7 @@ export interface RecipeItem {
   quantity: number;
   unit: string;
   cost?: number;
+  inventoryItem?: InventoryItem;
 }
 
 export interface Product {
@@ -63,6 +73,7 @@ export interface Product {
   missingIngredients?: string[];
   variants?: Variant[];
   recipes?: RecipeItem[];
+  packagings?: PackagingLink[];
 }
 
 export interface OutletProductAvailability {

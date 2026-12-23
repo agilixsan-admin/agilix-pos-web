@@ -116,7 +116,7 @@ export const ProductCreateWizardScreen: React.FC = () => {
           const rawRecipes: VariantFormItem['recipes'] = [];
           const packagings: VariantFormItem['packagings'] = [];
 
-          (v.recipes || []).forEach((r: any) => {
+          (v.recipes || []).forEach((r) => {
             const isPackaging =
               r.inventoryItem?.itemType === 'PACKAGING' ||
               availablePackagings.some((p) => p.id === (r.inventoryItemId || r.materialId));
@@ -129,7 +129,7 @@ export const ProductCreateWizardScreen: React.FC = () => {
               );
               const unitCost = Number(r.inventoryItem?.unitCost ?? pkg?.costPrice ?? 0);
               packagings.push({
-                packagingId: r.inventoryItemId || r.materialId,
+                packagingId: r.inventoryItemId || r.materialId || '',
                 packagingName: r.inventoryItem?.name || pkg?.name || 'Kemasan',
                 quantity: qty,
                 unit: r.unit || pkg?.unit || 'pcs',
@@ -141,7 +141,7 @@ export const ProductCreateWizardScreen: React.FC = () => {
               );
               const unitCost = Number(r.inventoryItem?.unitCost ?? mat?.unitCost ?? mat?.costPrice ?? 0);
               rawRecipes.push({
-                materialId: r.inventoryItemId || r.materialId,
+                materialId: r.inventoryItemId || r.materialId || '',
                 materialName: r.inventoryItem?.name || mat?.name || 'Bahan Baku',
                 quantity: qty,
                 unit: r.unit || mat?.unit || 'gr',

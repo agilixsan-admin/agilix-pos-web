@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import type { InventoryStockEntry } from '@model/Inventory';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   usePackagingDetail,
@@ -51,11 +52,11 @@ export const PackagingDetailScreen: React.FC = () => {
     if (!id || !products.length) return [];
     return products.filter((prod) => {
       // Check variants recipes/packagings or product packagings
-      const hasInVariants = prod.variants?.some((v: any) =>
-        v.packagings?.some((p: any) => p.packagingId === id || p.materialId === id)
+      const hasInVariants = prod.variants?.some((v) =>
+        v.packagings?.some((p) => p.packagingId === id || p.materialId === id)
       );
-      const hasInDirect = (prod as any).packagings?.some(
-        (p: any) => p.packagingId === id || p.materialId === id
+      const hasInDirect = prod.packagings?.some(
+        (p) => p.packagingId === id || p.materialId === id
       );
       return hasInVariants || hasInDirect;
     });
@@ -84,26 +85,26 @@ export const PackagingDetailScreen: React.FC = () => {
     );
   }
 
-  const invStocks: any[] = (packaging as any).inventoryItem?.stocks || (packaging as any).stocks || [];
+  const invStocks: InventoryStockEntry[] = packaging.inventoryItem?.stocks || packaging.stocks || [];
   const currentStock = typeof packaging.currentStock === 'number'
     ? packaging.currentStock
-    : invStocks.reduce((sum: number, s: any) => sum + Number(s.quantity || 0), 0);
+    : invStocks.reduce((sum, s) => sum + Number(s.quantity || 0), 0);
   const minStock = Number(
     packaging.minimumStock ??
       packaging.minStock ??
-      (packaging as any).inventoryItem?.minimumStock ??
+      packaging.inventoryItem?.minimumStock ??
       0,
   );
   const unitCost = Number(
     packaging.unitCost ??
       packaging.costPrice ??
-      (packaging as any).inventoryItem?.unitCost ??
+      packaging.inventoryItem?.unitCost ??
       0,
   );
   const stockValue = currentStock * unitCost;
   const isLowStock = currentStock <= minStock;
   const unit =
-    packaging.unit || (packaging as any).inventoryItem?.unit || 'pcs';
+    packaging.unit || packaging.inventoryItem?.unit || 'pcs';
 
   const categoryName =
     typeof packaging.category === 'object' && packaging.category !== null

@@ -100,8 +100,8 @@ export const PackagingScreen: React.FC = () => {
       // Stock status filter
       const current = typeof pkg.currentStock === 'number'
         ? pkg.currentStock
-        : ((pkg as any).inventoryItem?.stocks || []).reduce((sum: number, s: any) => sum + Number(s.quantity || 0), 0);
-      const min = Number(pkg.minimumStock ?? pkg.minStock ?? (pkg as any).inventoryItem?.minimumStock ?? 0);
+        : (pkg.inventoryItem?.stocks || []).reduce((sum, s) => sum + Number(s.quantity || 0), 0);
+      const min = Number(pkg.minimumStock ?? pkg.minStock ?? pkg.inventoryItem?.minimumStock ?? 0);
       if (filterStockStatus === 'OUT_OF_STOCK' && current > 0) return false;
       if (filterStockStatus === 'LOW_STOCK' && (current <= 0 || current > min)) return false;
       if (filterStockStatus === 'IN_STOCK' && current <= min) return false;
@@ -363,10 +363,10 @@ export const PackagingScreen: React.FC = () => {
                     paginatedPackagings.map((item) => {
                       const current = typeof item.currentStock === 'number'
                         ? item.currentStock
-                        : ((item as any).inventoryItem?.stocks || []).reduce((sum: number, s: any) => sum + Number(s.quantity || 0), 0);
-                      const min = Number(item.minimumStock ?? item.minStock ?? (item as any).inventoryItem?.minimumStock ?? 0);
-                      const cost = Number(item.unitCost ?? item.costPrice ?? (item as any).inventoryItem?.unitCost ?? 0);
-                      const unit = item.unit || (item as any).inventoryItem?.unit || 'pcs';
+                        : (item.inventoryItem?.stocks || []).reduce((sum, s) => sum + Number(s.quantity || 0), 0);
+                      const min = Number(item.minimumStock ?? item.minStock ?? item.inventoryItem?.minimumStock ?? 0);
+                      const cost = Number(item.unitCost ?? item.costPrice ?? item.inventoryItem?.unitCost ?? 0);
+                      const unit = item.unit || item.inventoryItem?.unit || 'pcs';
                       const categoryName =
                         typeof item.category === 'object' && item.category !== null
                           ? (item.category as PackagingCategory).name

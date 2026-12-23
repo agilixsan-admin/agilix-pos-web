@@ -83,6 +83,31 @@ export interface InventoryReportParams {
   search?: string;
 }
 
+/** Inventory report row as the API may send it (field names differ between API versions). */
+interface RawInventoryReportItem {
+  id?: string;
+  itemId?: string;
+  name?: string;
+  itemName?: string;
+  sku?: string | null;
+  category?: string | { name?: string } | null;
+  currentStock?: number | string;
+  totalStock?: number | string;
+  minimumStock?: number | string;
+  unitCost?: number | string;
+  unit?: string;
+  valuation?: number;
+  isLowStock?: boolean;
+}
+
+type RawInventoryReport =
+  | RawInventoryReportItem[]
+  | {
+      items?: RawInventoryReportItem[];
+      data?: RawInventoryReportItem[];
+      summary?: InventoryReportData['summary'];
+    };
+
 export interface InventoryReportData {
   items: Array<{
     id: string;
@@ -260,17 +285,17 @@ export const reportService = {
   },
 
   getInventoryReport: async (params: InventoryReportParams): Promise<InventoryReportData> => {
-    const res = await httpClient.get<any>('/reports/inventory', { params });
+    const res = await httpClient.get<RawInventoryReport>('/reports/inventory', { params });
     const raw = res.data;
-    const rawList: any[] = Array.isArray(raw?.items)
+    const rawList: RawInventoryReportItem[] = Array.isArray(raw)
+      ? raw
+      : Array.isArray(raw?.items)
       ? raw.items
       : Array.isArray(raw?.data)
       ? raw.data
-      : Array.isArray(raw)
-      ? raw
       : [];
 
-    const items = rawList.map((item: any) => {
+    const items = rawList.map((item) => {
       const currentStock = Number(item.currentStock ?? item.totalStock ?? 0);
       const minimumStock = Number(item.minimumStock ?? 0);
       const unitCost = Number(item.unitCost ?? 0);
@@ -284,8 +309,8 @@ export const reportService = {
           : currentStock <= minimumStock;
 
       return {
-        id: item.id || item.itemId,
-        name: item.name || item.itemName,
+        id: item.id || item.itemId || '',
+        name: item.name || item.itemName || '',
         sku: item.sku || undefined,
         category:
           typeof item.category === 'string'
@@ -299,7 +324,7 @@ export const reportService = {
       };
     });
 
-    const summary = raw?.summary || {
+    const summary = (!Array.isArray(raw) && raw?.summary) || {
       totalItems: items.length,
       lowStockItems: items.filter((i) => i.isLowStock).length,
       totalValuation: items.reduce((sum, i) => sum + (i.valuation || 0), 0),

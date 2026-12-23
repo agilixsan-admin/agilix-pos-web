@@ -1,6 +1,7 @@
 import { httpClient } from './http-client';
 import type {
   RawMaterial,
+  InventoryStockEntry,
   InventoryCategory,
   PackagingItem,
   PackagingCategory,
@@ -43,8 +44,8 @@ export const inventoryService = {
   // Inventory Items (Raw Materials)
   getRawMaterials: async (params?: { outletId?: string; search?: string; categoryId?: string }): Promise<RawMaterial[]> => {
     const res = await httpClient.get('/inventory', { params: { ...params, itemType: 'RAW_MATERIAL' } });
-    const rawList: any[] = res.data?.items || res.data?.data || (Array.isArray(res.data) ? res.data : []);
-    return rawList.map((item: any) => ({
+    const rawList: RawMaterial[] = res.data?.items || res.data?.data || (Array.isArray(res.data) ? res.data : []);
+    return rawList.map((item) => ({
       ...item,
       unitCost: Number(item.unitCost ?? item.costPrice ?? 0),
       costPrice: Number(item.costPrice ?? item.unitCost ?? 0),
@@ -115,17 +116,17 @@ export const inventoryService = {
   // Packaging Items
   getPackagingItems: async (params?: { outletId?: string; search?: string; categoryId?: string; status?: string }): Promise<PackagingItem[]> => {
     const res = await httpClient.get('/packagings', { params });
-    const rawList: any[] = res.data?.items || res.data?.data || (Array.isArray(res.data) ? res.data : []);
-    return rawList.map((item: any) => {
+    const rawList: PackagingItem[] = res.data?.items || res.data?.data || (Array.isArray(res.data) ? res.data : []);
+    return rawList.map((item) => {
       const inv = item.inventoryItem;
-      const stocks: any[] = inv?.stocks || item.stocks || [];
+      const stocks: InventoryStockEntry[] = inv?.stocks || item.stocks || [];
       const currentStock = typeof item.currentStock === 'number'
         ? item.currentStock
         : params?.outletId
         ? stocks
-            .filter((s: any) => s.outletId === params.outletId)
-            .reduce((sum: number, s: any) => sum + Number(s.quantity || 0), 0)
-        : stocks.reduce((sum: number, s: any) => sum + Number(s.quantity || 0), 0);
+            .filter((s) => s.outletId === params.outletId)
+            .reduce((sum, s) => sum + Number(s.quantity || 0), 0)
+        : stocks.reduce((sum, s) => sum + Number(s.quantity || 0), 0);
       const minimumStock = Number(item.minimumStock ?? item.minStock ?? inv?.minimumStock ?? 0);
       const unit = item.unit || inv?.unit || 'pcs';
       const unitCost = Number(item.unitCost ?? item.costPrice ?? inv?.unitCost ?? 0);
@@ -146,10 +147,10 @@ export const inventoryService = {
     const item = res.data?.data || res.data;
     if (!item) return item;
     const inv = item.inventoryItem;
-    const stocks: any[] = inv?.stocks || item.stocks || [];
+    const stocks: InventoryStockEntry[] = inv?.stocks || item.stocks || [];
     const currentStock = typeof item.currentStock === 'number'
       ? item.currentStock
-      : stocks.reduce((sum: number, s: any) => sum + Number(s.quantity || 0), 0);
+      : stocks.reduce((sum, s) => sum + Number(s.quantity || 0), 0);
     const minimumStock = Number(item.minimumStock ?? item.minStock ?? inv?.minimumStock ?? 0);
     const unit = item.unit || inv?.unit || 'pcs';
     const unitCost = Number(item.unitCost ?? item.costPrice ?? inv?.unitCost ?? 0);
