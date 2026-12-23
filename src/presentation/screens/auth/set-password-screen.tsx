@@ -30,9 +30,11 @@ export const SetPasswordScreen: React.FC = () => {
   const setAuth = useAuthStore((state) => state.setAuth);
 
   // States
-  const [verifying, setVerifying] = useState(true);
+  const [verifying, setVerifying] = useState(Boolean(token));
   const [invitationData, setInvitationData] = useState<InvitationVerification | null>(null);
-  const [tokenError, setTokenError] = useState<string | null>(null);
+  const [tokenError, setTokenError] = useState<string | null>(
+    token ? null : 'Tautan aktivasi tidak valid atau tidak menyertakan token.'
+  );
 
   // Form States
   const [password, setPassword] = useState('');
@@ -49,15 +51,11 @@ export const SetPasswordScreen: React.FC = () => {
 
   // Verify token on mount
   useEffect(() => {
-    if (!token) {
-      setVerifying(false);
-      setTokenError('Tautan aktivasi tidak valid atau tidak menyertakan token.');
-      return;
-    }
+    // No token: the initial state already shows the error
+    if (!token) return;
 
     const verify = async () => {
       try {
-        setVerifying(true);
         const data = await authService.verifyInvitation(token);
         if (data.valid) {
           setInvitationData(data);

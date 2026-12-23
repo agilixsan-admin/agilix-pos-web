@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import type { Table } from '@model/Settings';
 import { useAuthStore } from '@domain/state/auth-store';
 import {
@@ -26,15 +26,9 @@ export const TablesScreen: React.FC = () => {
   const currentOutlet = useAuthStore((state) => state.currentOutlet);
   const { data: outlets = [], isLoading: outletsLoading } = useOutlets();
 
-  const [selectedOutletId, setSelectedOutletId] = useState<string>('');
-
-  // Auto-select outlet on load
-  useEffect(() => {
-    if (!selectedOutletId && outlets.length > 0) {
-      const defaultId = currentOutlet?.id || outlets[0].id;
-      setSelectedOutletId(defaultId);
-    }
-  }, [outlets, currentOutlet, selectedOutletId]);
+  const [chosenOutletId, setChosenOutletId] = useState<string | null>(null);
+  // Until the user picks one, follow the active outlet (or the first outlet)
+  const selectedOutletId = chosenOutletId ?? (currentOutlet?.id || outlets[0]?.id || '');
 
   const effectiveOutletId = selectedOutletId || currentOutlet?.id || (outlets.length > 0 ? outlets[0].id : '');
   const activeOutlet = outlets.find((o) => o.id === effectiveOutletId) || currentOutlet;
@@ -172,7 +166,7 @@ export const TablesScreen: React.FC = () => {
               icon={<Store className="w-4 h-4 text-[#0D5C53]" />}
               value={effectiveOutletId}
               onChange={(val) => {
-                setSelectedOutletId(val);
+                setChosenOutletId(val);
                 setSelectedSectionFilter('ALL');
               }}
               options={outlets.map((o) => ({

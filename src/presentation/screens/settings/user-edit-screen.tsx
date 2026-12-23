@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   useUserDetail,
@@ -51,8 +51,10 @@ export const UserEditScreen: React.FC = () => {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  useEffect(() => {
-    if (user) {
+  // Copy user into the form once per loaded record (render-time sync instead of an effect)
+  const [syncedUser, setSyncedUser] = useState<typeof user | null>(null);
+  if (user && user !== syncedUser) {
+    setSyncedUser(user);
       const assignedIds =
         user.assignedOutlets && user.assignedOutlets.length > 0
           ? user.assignedOutlets.map((o) => o.id)
@@ -69,8 +71,7 @@ export const UserEditScreen: React.FC = () => {
         roleId: user.roleId || '',
         status: user.status || 'ACTIVE',
       });
-    }
-  }, [user]);
+  }
 
   const validate = () => {
     const err: Record<string, string> = {};

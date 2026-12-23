@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import type {
   DiscountItem,
   DiscountCalculationType,
@@ -58,14 +58,9 @@ export const DiscountsScreen: React.FC = () => {
   const { data: outlets = [], isLoading: outletsLoading } = useOutlets();
 
   // Selected Outlet: '' means "Semua Cabang (Global PT)"
-  const [selectedOutletId, setSelectedOutletId] = useState<string>('');
-
-  // Auto-select outlet on load if not set
-  useEffect(() => {
-    if (!selectedOutletId && currentOutlet?.id) {
-      setSelectedOutletId(currentOutlet.id);
-    }
-  }, [currentOutlet, selectedOutletId]);
+  const [chosenOutletId, setChosenOutletId] = useState<string | null>(null);
+  // Until the user picks one, follow the active outlet; '' (Semua Cabang) is a valid choice
+  const selectedOutletId = chosenOutletId ?? (currentOutlet?.id ?? '');
 
   const activeOutlet = outlets.find((o) => o.id === selectedOutletId);
 
@@ -446,7 +441,7 @@ export const DiscountsScreen: React.FC = () => {
               ariaLabel="Pilih Cabang Diskon"
               icon={<Store className="w-4 h-4 text-[#0D5C53]" />}
               value={selectedOutletId}
-              onChange={(val) => setSelectedOutletId(val)}
+              onChange={(val) => setChosenOutletId(val)}
               options={[
                 { value: '', label: 'Semua Cabang (Global PT)' },
                 ...outlets.map((outlet) => ({

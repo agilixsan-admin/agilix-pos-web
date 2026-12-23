@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import type { Table } from '@model/Settings';
 import type { Order } from '@model/Order';
 import { useAuthStore } from '@domain/state/auth-store';
@@ -52,11 +52,9 @@ export const TableFloorView: React.FC<TableFloorViewProps> = ({
     : useAuthStore.getState().outlets || [];
   const effectiveOutlet = currentOutlet || (outlets.length > 0 ? outlets[0] : null);
   const { data: posSettings } = usePosSettings(effectiveOutlet?.id);
-  const [logoError, setLogoError] = useState<boolean>(false);
-
-  useEffect(() => {
-    setLogoError(false);
-  }, [posSettings?.billLogoUrl]);
+  // Remember which logo URL failed, so a new URL gets a fresh try
+  const [failedLogoUrl, setFailedLogoUrl] = useState<string | null>(null);
+  const logoError = !!posSettings?.billLogoUrl && failedLogoUrl === posSettings.billLogoUrl;
 
   const [selectedFloor, setSelectedFloor] = useState<string>('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'AVAILABLE' | 'OCCUPIED' | 'RESERVED'>('ALL');
@@ -93,7 +91,7 @@ export const TableFloorView: React.FC<TableFloorViewProps> = ({
                 src={posSettings.billLogoUrl}
                 alt={effectiveOutlet?.name || 'Logo Outlet'}
                 className="w-full h-full object-contain"
-                onError={() => setLogoError(true)}
+                onError={() => setFailedLogoUrl(posSettings?.billLogoUrl ?? null)}
               />
             </div>
           ) : (

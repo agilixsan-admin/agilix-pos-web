@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import type { TaxItem, TaxType, TaxStatus } from '@model/Settings';
 import {
   useTaxes,
@@ -40,14 +40,9 @@ export const TaxesScreen: React.FC = () => {
   const { data: outlets = [], isLoading: outletsLoading } = useOutlets();
 
   // Selected Outlet for filtering & configuring: '' means "Semua Cabang (Global PT)"
-  const [selectedOutletId, setSelectedOutletId] = useState<string>('');
-
-  // Auto-initialize selected outlet from user's current outlet once loaded
-  useEffect(() => {
-    if (!selectedOutletId && currentOutlet?.id) {
-      setSelectedOutletId(currentOutlet.id);
-    }
-  }, [currentOutlet, selectedOutletId]);
+  const [chosenOutletId, setChosenOutletId] = useState<string | null>(null);
+  // Until the user picks one, follow the active outlet; '' (Semua Cabang) is a valid choice
+  const selectedOutletId = chosenOutletId ?? (currentOutlet?.id ?? '');
 
   const activeOutlet = outlets.find((o) => o.id === selectedOutletId);
 
@@ -80,12 +75,13 @@ export const TaxesScreen: React.FC = () => {
   const [serviceChargeRate, setServiceChargeRate] = useState<string>('5');
   const [serviceChargeApplicableTo, setServiceChargeApplicableTo] = useState<'ALL' | 'DINE_IN'>('DINE_IN');
 
-  useEffect(() => {
-    if (globalConfig) {
+  // Copy globalConfig into the form once per loaded record (render-time sync instead of an effect)
+  const [syncedGlobalConfig, setSyncedGlobalConfig] = useState<typeof globalConfig | null>(null);
+  if (globalConfig && globalConfig !== syncedGlobalConfig) {
+    setSyncedGlobalConfig(globalConfig);
       setServiceChargeRate(String(globalConfig.serviceChargeRate ?? 5));
       setServiceChargeApplicableTo(globalConfig.serviceChargeApplicableTo ?? 'DINE_IN');
-    }
-  }, [globalConfig]);
+  }
 
   // Form State
   const [formData, setFormData] = useState({
@@ -385,7 +381,7 @@ export const TaxesScreen: React.FC = () => {
               ariaLabel="Pilih Cabang Pajak"
               icon={<Store className="w-4 h-4 text-[#0D5C53]" />}
               value={selectedOutletId}
-              onChange={(val) => setSelectedOutletId(val)}
+              onChange={(val) => setChosenOutletId(val)}
               options={[
                 { value: '', label: 'Semua Cabang (Global PT)' },
                 ...outlets.map((outlet) => ({

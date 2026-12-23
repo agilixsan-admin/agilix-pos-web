@@ -45,24 +45,25 @@ export const TransactionsScreen: React.FC = () => {
     ? (queryOutletId || 'ALL')
     : (currentOutlet?.id || accessibleOutlets[0]?.id || '');
 
-  const [selectedOutletId, setSelectedOutletId] = useState<string>(defaultOutletId);
+  const [chosenOutletId, setChosenOutletId] = useState<string>(defaultOutletId);
+  // Restricted users fall back to an outlet they can access
+  const isChosenAccessible =
+    isSuperAdmin ||
+    (chosenOutletId !== 'ALL' && accessibleOutlets.some((o) => o.id === chosenOutletId));
+  const selectedOutletId = isChosenAccessible
+    ? chosenOutletId
+    : currentOutlet?.id || accessibleOutlets[0]?.id || '';
 
+  // Keep the URL in step when a restricted user's choice was replaced by the fallback
   useEffect(() => {
-    if (!isSuperAdmin) {
-      if (selectedOutletId === 'ALL' || !accessibleOutlets.some((o) => o.id === selectedOutletId)) {
-        const fallback = currentOutlet?.id || accessibleOutlets[0]?.id || '';
-        setSelectedOutletId(fallback);
-        if (queryOutletId !== fallback) {
-          if (fallback) {
-            setSearchParams({ outletId: fallback });
-          } else {
-            searchParams.delete('outletId');
-            setSearchParams(searchParams);
-          }
-        }
-      }
+    if (isChosenAccessible || (queryOutletId ?? '') === selectedOutletId) return;
+    if (selectedOutletId) {
+      setSearchParams({ outletId: selectedOutletId });
+    } else {
+      searchParams.delete('outletId');
+      setSearchParams(searchParams);
     }
-  }, [isSuperAdmin, currentOutlet, accessibleOutlets, selectedOutletId, queryOutletId, searchParams, setSearchParams]);
+  }, [isChosenAccessible, selectedOutletId, queryOutletId, searchParams, setSearchParams]);
 
   const isAllBranches = isSuperAdmin && selectedOutletId === 'ALL';
   const effectiveOutletId = isAllBranches ? undefined : (selectedOutletId || undefined);
@@ -280,7 +281,7 @@ export const TransactionsScreen: React.FC = () => {
                 icon={<Store className="w-4 h-4 text-[#0D5C53]" />}
                 value={selectedOutletId}
                 onChange={(val) => {
-                  setSelectedOutletId(val);
+                  setChosenOutletId(val);
                   if (val === 'ALL') {
                     searchParams.delete('outletId');
                     setSearchParams(searchParams);

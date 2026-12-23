@@ -68,10 +68,7 @@ export function useFloatingPortal({
   }, [onClose, align, minWidth, matchWidth, offset, expectedHeight]);
 
   useEffect(() => {
-    if (!isOpen) {
-      setCoords(null);
-      return;
-    }
+    if (!isOpen) return;
 
     updateCoords();
 
@@ -85,6 +82,8 @@ export function useFloatingPortal({
     return () => {
       window.removeEventListener('scroll', handleScrollOrResize, true);
       window.removeEventListener('resize', handleScrollOrResize);
+      // Forget the position on close, so the next open never starts from an old spot
+      setCoords(null);
     };
   }, [isOpen, updateCoords]);
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -35,15 +35,9 @@ export const OpnameCreateScreen: React.FC = () => {
   const { data: outlets = [] } = useOutlets();
 
   // Target Outlet Lock State
-  const [targetOutletId, setTargetOutletId] = useState<string>(
-    currentOutlet?.id || (outlets.length > 0 ? outlets[0].id : '')
-  );
-
-  useEffect(() => {
-    if (!targetOutletId && (currentOutlet?.id || outlets[0]?.id)) {
-      setTargetOutletId(currentOutlet?.id || outlets[0]?.id || '');
-    }
-  }, [currentOutlet, outlets, targetOutletId]);
+  const [chosenTargetOutletId, setChosenTargetOutletId] = useState<string | null>(null);
+  // Until the user picks one, follow the active outlet (or the first outlet)
+  const targetOutletId = chosenTargetOutletId ?? (currentOutlet?.id || outlets[0]?.id || '');
 
   const targetOutlet = outlets.find((o) => o.id === targetOutletId) || currentOutlet;
 
@@ -246,7 +240,7 @@ export const OpnameCreateScreen: React.FC = () => {
               <FormSelect
                 label="Cabang Target Penghitungan Fisik"
                 value={targetOutletId}
-                onChange={(e) => setTargetOutletId(e.target.value)}
+                onChange={(e) => setChosenTargetOutletId(e.target.value)}
                 required
                 helperText="Pilih cabang gudang tempat penghitungan fisik stok dilakukan."
               >

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { RawMaterial, PackagingItem } from '@model/Inventory';
 import { productService } from '@domain/services/product-service';
@@ -96,92 +96,90 @@ export const ProductCreateWizardScreen: React.FC = () => {
   const [activeVariantId, setActiveVariantId] = useState<string>('default');
   const activeVariant = variants.find((v) => v.id === activeVariantId) || variants[0];
 
-  // Pre-populate data when in edit mode
-  useEffect(() => {
-    if (isEditMode && existingProduct && !isInitialized) {
-      setName(existingProduct.name || '');
-      setSku(existingProduct.sku || '');
-      setCategoryId(existingProduct.categoryId || '');
-      setDescription(existingProduct.description || '');
-      if (existingProduct.imageUrl || existingProduct.image) {
-        setImagePreview(existingProduct.imageUrl || existingProduct.image || null);
-      }
+  // Fill the form once when the product loads (during render, guarded by isInitialized)
+  if (isEditMode && existingProduct && !isInitialized) {
+    setName(existingProduct.name || '');
+    setSku(existingProduct.sku || '');
+    setCategoryId(existingProduct.categoryId || '');
+    setDescription(existingProduct.description || '');
+    if (existingProduct.imageUrl || existingProduct.image) {
+      setImagePreview(existingProduct.imageUrl || existingProduct.image || null);
+    }
 
-      const prodVariants = existingProduct.variants || [];
-      if (prodVariants.length > 0) {
-        const isMulti = prodVariants.length > 1;
-        setHasVariants(isMulti);
+    const prodVariants = existingProduct.variants || [];
+    if (prodVariants.length > 0) {
+      const isMulti = prodVariants.length > 1;
+      setHasVariants(isMulti);
 
-        const mappedVariants: VariantFormItem[] = prodVariants.map((v) => {
-          const rawRecipes: VariantFormItem['recipes'] = [];
-          const packagings: VariantFormItem['packagings'] = [];
+      const mappedVariants: VariantFormItem[] = prodVariants.map((v, index) => {
+        const rawRecipes: VariantFormItem['recipes'] = [];
+        const packagings: VariantFormItem['packagings'] = [];
 
-          (v.recipes || []).forEach((r) => {
-            const isPackaging =
-              r.inventoryItem?.itemType === 'PACKAGING' ||
-              availablePackagings.some((p) => p.id === (r.inventoryItemId || r.materialId));
+        (v.recipes || []).forEach((r) => {
+          const isPackaging =
+            r.inventoryItem?.itemType === 'PACKAGING' ||
+            availablePackagings.some((p) => p.id === (r.inventoryItemId || r.materialId));
 
-            const qty = Number(r.quantity || 1);
+          const qty = Number(r.quantity || 1);
 
-            if (isPackaging) {
-              const pkg = availablePackagings.find(
-                (p) => p.id === (r.inventoryItemId || r.materialId)
-              );
-              const unitCost = Number(r.inventoryItem?.unitCost ?? pkg?.costPrice ?? 0);
-              packagings.push({
-                packagingId: r.inventoryItemId || r.materialId || '',
-                packagingName: r.inventoryItem?.name || pkg?.name || 'Kemasan',
-                quantity: qty,
-                unit: r.unit || pkg?.unit || 'pcs',
-                cost: unitCost * qty,
-              });
-            } else {
-              const mat = availableMaterials.find(
-                (m) => m.id === (r.inventoryItemId || r.materialId)
-              );
-              const unitCost = Number(r.inventoryItem?.unitCost ?? mat?.unitCost ?? mat?.costPrice ?? 0);
-              rawRecipes.push({
-                materialId: r.inventoryItemId || r.materialId || '',
-                materialName: r.inventoryItem?.name || mat?.name || 'Bahan Baku',
-                quantity: qty,
-                unit: r.unit || mat?.unit || 'gr',
-                cost: unitCost * qty,
-              });
-            }
-          });
-
-          return {
-            id: v.id || `var-${Date.now()}`,
-            name: v.name,
-            sku: v.sku || '',
-            price: Number(v.price || 0),
-            costPrice: Number(v.costPrice || 0),
-            recipes: rawRecipes,
-            packagings,
-          };
+          if (isPackaging) {
+            const pkg = availablePackagings.find(
+              (p) => p.id === (r.inventoryItemId || r.materialId)
+            );
+            const unitCost = Number(r.inventoryItem?.unitCost ?? pkg?.costPrice ?? 0);
+            packagings.push({
+              packagingId: r.inventoryItemId || r.materialId || '',
+              packagingName: r.inventoryItem?.name || pkg?.name || 'Kemasan',
+              quantity: qty,
+              unit: r.unit || pkg?.unit || 'pcs',
+              cost: unitCost * qty,
+            });
+          } else {
+            const mat = availableMaterials.find(
+              (m) => m.id === (r.inventoryItemId || r.materialId)
+            );
+            const unitCost = Number(r.inventoryItem?.unitCost ?? mat?.unitCost ?? mat?.costPrice ?? 0);
+            rawRecipes.push({
+              materialId: r.inventoryItemId || r.materialId || '',
+              materialName: r.inventoryItem?.name || mat?.name || 'Bahan Baku',
+              quantity: qty,
+              unit: r.unit || mat?.unit || 'gr',
+              cost: unitCost * qty,
+            });
+          }
         });
 
-        setVariants(mappedVariants);
-        setActiveVariantId(mappedVariants[0]?.id || 'default');
-      } else {
-        const fallbackId = 'default';
-        setVariants([
-          {
-            id: fallbackId,
-            name: 'Standard / Regular',
-            sku: existingProduct.sku || '',
-            price: Number(existingProduct.price || 0),
-            costPrice: 0,
-            recipes: [],
-            packagings: [],
-          },
-        ]);
-        setActiveVariantId(fallbackId);
-      }
+        return {
+          id: v.id || `var-${index}`,
+          name: v.name,
+          sku: v.sku || '',
+          price: Number(v.price || 0),
+          costPrice: Number(v.costPrice || 0),
+          recipes: rawRecipes,
+          packagings,
+        };
+      });
 
-      setIsInitialized(true);
+      setVariants(mappedVariants);
+      setActiveVariantId(mappedVariants[0]?.id || 'default');
+    } else {
+      const fallbackId = 'default';
+      setVariants([
+        {
+          id: fallbackId,
+          name: 'Standard / Regular',
+          sku: existingProduct.sku || '',
+          price: Number(existingProduct.price || 0),
+          costPrice: 0,
+          recipes: [],
+          packagings: [],
+        },
+      ]);
+      setActiveVariantId(fallbackId);
     }
-  }, [isEditMode, existingProduct, isInitialized, availableMaterials, availablePackagings]);
+
+    setIsInitialized(true);
+  }
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

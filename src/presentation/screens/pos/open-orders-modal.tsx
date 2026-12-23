@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { Order } from '@model/Order';
 import { posService } from '@domain/services/pos-service';
+import { useOpenOrders } from '@domain/hooks/queries';
 import { useAuthStore } from '@domain/state/auth-store';
 import { useCartStore } from '@domain/state/cart-store';
 import { Clock, PlusCircle, CreditCard, Ban, Printer } from 'lucide-react';
@@ -34,31 +35,21 @@ export const OpenOrdersModal: React.FC<OpenOrdersModalProps> = ({
   const currentOutlet = authOutlet || (outlets && outlets.length > 0 ? outlets[0] : null);
   const { items: cartItems, clearCart } = useCartStore();
 
-  const [openOrders, setOpenOrders] = useState<Order[]>([]);
-  const [loading, setLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [dispatchingOrderId, setDispatchingOrderId] = useState<string | null>(null);
-  const [, setError] = useState<string | null>(null);
   const [voidTarget, setVoidTarget] = useState<{ orderId: string; itemId: string; name: string } | null>(null);
 
-  const fetchOrders = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await posService.getOpenOrders(currentOutlet?.id);
-      setOpenOrders(data);
-    } catch {
-      setError('Gagal memuat pesanan aktif.');
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Shares the POS screen's open-orders query (same outlet key), so the list is cached and polled
+  const {
+    data: openOrders = [],
+    isLoading: loading,
+    refetch: refetchOrders,
+  } = useOpenOrders(currentOutlet?.id);
 
+  // Fetch a fresh list each time the modal opens
   useEffect(() => {
-    if (isOpen) {
-      fetchOrders();
-    }
-  }, [isOpen, currentOutlet?.id]);
+    if (isOpen) refetchOrders();
+  }, [isOpen, refetchOrders]);
 
   if (!isOpen) return null;
 
@@ -267,7 +258,7 @@ export const OpenOrdersModal: React.FC<OpenOrdersModalProps> = ({
               reason,
               password,
             );
-            await fetchOrders();
+            await refetchOrders();
             onOrderUpdated();
             toast.success('Menu berhasil dibatalkan (void).');
           }}

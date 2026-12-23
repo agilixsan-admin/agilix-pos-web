@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -152,15 +152,15 @@ export const RoleEditScreen: React.FC = () => {
   const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
   const [formError, setFormError] = useState('');
 
-  // Populate data when role is loaded
-  useEffect(() => {
-    if (role) {
+  // Copy role into the form once per loaded record (render-time sync instead of an effect)
+  const [syncedRole, setSyncedRole] = useState<typeof role | null>(null);
+  if (role && role !== syncedRole) {
+    setSyncedRole(role);
       setName(role.name || '');
       setDescription(role.description || '');
       setStatus((role.status as 'ACTIVE' | 'INACTIVE') || 'ACTIVE');
       setSelectedPermissions(role.menuAccess || role.permissions || []);
-    }
-  }, [role]);
+  }
 
   // Collect all permission codes flat
   const allPermissionCodes = useMemo(() => {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Tenant } from '@model/Auth';
 import { useAuthStore } from '@domain/state/auth-store';
@@ -85,30 +85,28 @@ const getFriendlyErrorMessage = (err: unknown): string => {
   return 'Email atau kata sandi yang Anda masukkan salah. Silakan periksa kembali.';
 };
 
+const readRememberedEmail = (): string | null => {
+  try {
+    return localStorage.getItem(REMEMBERED_EMAIL_KEY) || null;
+  } catch {
+    // Ignore localStorage access issues
+    return null;
+  }
+};
+
 export const LoginScreen: React.FC = () => {
   const navigate = useNavigate();
   const setAuth = useAuthStore((state) => state.setAuth);
 
-  const [email, setEmail] = useState('');
+  // Start with the remembered email, if any
+  const [email, setEmail] = useState(() => readRememberedEmail() ?? '');
   const [password, setPassword] = useState('');
   const emailError = getEmailError(email);
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
+  const [rememberMe, setRememberMe] = useState(() => readRememberedEmail() !== null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Load remembered email on mount
-  useEffect(() => {
-    try {
-      const savedEmail = localStorage.getItem(REMEMBERED_EMAIL_KEY);
-      if (savedEmail) {
-        setEmail(savedEmail);
-        setRememberMe(true);
-      }
-    } catch {
-      // Ignore localStorage access issues
-    }
-  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

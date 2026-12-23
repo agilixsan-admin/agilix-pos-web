@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Modal, Button, FormSelect, FormTextarea, FormInput } from '@presentation/components/ui';
 import { AlertTriangle, ShieldCheck } from 'lucide-react';
 import { useAuthStore } from '@domain/state/auth-store';
@@ -39,13 +39,16 @@ export const VoidItemModal: React.FC<VoidItemModalProps> = ({
   const [passwordError, setPasswordError] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
 
-  useEffect(() => {
+  // Clear the form each time the modal opens (render-time sync instead of an effect)
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
     if (isOpen) {
       setPassword('');
       setPasswordError('');
       setCustomReason('');
     }
-  }, [isOpen]);
+  }
 
   if (!isOpen) return null;
 

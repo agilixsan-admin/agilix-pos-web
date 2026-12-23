@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   Store,
@@ -127,11 +127,9 @@ export const Sidebar: React.FC = () => {
 
   const currentOutlet = useAuthStore((state) => state.currentOutlet);
   const { data: posSettings } = usePosSettings(currentOutlet?.id);
-  const [logoError, setLogoError] = useState(false);
-
-  useEffect(() => {
-    setLogoError(false);
-  }, [posSettings?.billLogoUrl]);
+  // Remember which logo URL failed, so a new URL gets a fresh try
+  const [failedLogoUrl, setFailedLogoUrl] = useState<string | null>(null);
+  const logoError = !!posSettings?.billLogoUrl && failedLogoUrl === posSettings.billLogoUrl;
 
   // Filter groups: only keep items user has permission for, and remove empty groups
   const accessibleGroups = MENU_GROUPS.map((group) => {
@@ -164,7 +162,7 @@ export const Sidebar: React.FC = () => {
                 src={posSettings.billLogoUrl}
                 alt="Logo Bisnis"
                 className="w-full h-full object-contain"
-                onError={() => setLogoError(true)}
+                onError={() => setFailedLogoUrl(posSettings?.billLogoUrl ?? null)}
               />
             </div>
           ) : (

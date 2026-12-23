@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Store, Banknote, ShieldAlert, Building2 } from 'lucide-react';
 import { Modal, Button, FormField, toast, RupiahInput } from '@presentation/components/ui';
@@ -27,7 +27,7 @@ export const OpenShiftModal: React.FC<OpenShiftModalProps> = ({
   const navigate = useNavigate();
   const { hasAccess } = useAccess();
   const canManageOutlets = hasAccess('outlet:read');
-  const [openingCash, setOpeningCash] = useState<number>(0);
+  const [manualCash, setManualCash] = useState<number>(0);
   const [notes, setNotes] = useState<string>('');
   const [isManualEdit, setIsManualEdit] = useState<boolean>(false);
   const openShiftMutation = useOpenShiftMutation();
@@ -38,11 +38,8 @@ export const OpenShiftModal: React.FC<OpenShiftModalProps> = ({
   );
   const systemDrawerBalance = Number(cashDrawerAccount?.currentBalance ?? 0);
 
-  useEffect(() => {
-    if (isOpen && cashDrawerAccount && !isManualEdit) {
-      setOpeningCash(systemDrawerBalance);
-    }
-  }, [isOpen, cashDrawerAccount, systemDrawerBalance, isManualEdit]);
+  // Follow the system drawer balance until the cashier types or picks an amount
+  const openingCash = cashDrawerAccount && !isManualEdit ? systemDrawerBalance : manualCash;
 
   const handleOpen = async () => {
     if (!outletId) {
@@ -186,7 +183,7 @@ export const OpenShiftModal: React.FC<OpenShiftModalProps> = ({
             <button
               type="button"
               onClick={() => {
-                setOpeningCash(systemDrawerBalance);
+                setManualCash(systemDrawerBalance);
                 setIsManualEdit(false);
               }}
               className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/50 hover:bg-emerald-200 dark:hover:bg-emerald-800/60 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
@@ -202,7 +199,7 @@ export const OpenShiftModal: React.FC<OpenShiftModalProps> = ({
           required
           value={openingCash}
           onValueChange={(val) => {
-            setOpeningCash(val);
+            setManualCash(val);
             setIsManualEdit(true);
           }}
           placeholder="0"
@@ -220,7 +217,7 @@ export const OpenShiftModal: React.FC<OpenShiftModalProps> = ({
                 key={amt}
                 type="button"
                 onClick={() => {
-                  setOpeningCash(amt);
+                  setManualCash(amt);
                   setIsManualEdit(true);
                 }}
                 className={`py-1.5 px-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer text-center ${

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   useRawMaterialDetail,
@@ -49,8 +49,10 @@ export const RawMaterialEditScreen: React.FC = () => {
   const [isCatModalOpen, setIsCatModalOpen] = useState(false);
   const [newCatName, setNewCatName] = useState('');
 
-  useEffect(() => {
-    if (item) {
+  // Copy item into the form once per loaded record (render-time sync instead of an effect)
+  const [syncedItem, setSyncedItem] = useState<typeof item | null>(null);
+  if (item && item !== syncedItem) {
+    setSyncedItem(item);
       setName(item.name || '');
       setSku(item.sku || item.code || '');
       setCategoryId(
@@ -64,8 +66,7 @@ export const RawMaterialEditScreen: React.FC = () => {
       setUnit(item.unit || 'g');
       setMinimumStock(String(item.minimumStock ?? item.minStock ?? 0));
       setUnitCost(Number(item.unitCost ?? item.costPrice ?? 0));
-    }
-  }, [item]);
+  }
 
   const handleCreateCategory = async (e: React.FormEvent) => {
     e.preventDefault();

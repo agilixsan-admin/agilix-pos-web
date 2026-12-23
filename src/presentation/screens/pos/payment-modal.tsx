@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import type { Order, PaymentMethod, PaymentInfo } from '@model/Order';
 import { posService } from '@domain/services/pos-service';
 import {
@@ -38,10 +38,13 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const [isDiscountModalOpen, setIsDiscountModalOpen] = useState<boolean>(false);
   const [isApplyingDiscount, setIsApplyingDiscount] = useState<boolean>(false);
 
-  useEffect(() => {
+  // Start over when a different order is passed in (render-time sync instead of an effect)
+  const [syncedOrder, setSyncedOrder] = useState<Order>(order);
+  if (order !== syncedOrder) {
+    setSyncedOrder(order);
     setCurrentOrder(order);
     setCashGiven(Number(order.totalAmount || 0));
-  }, [order]);
+  }
 
   if (!isOpen) return null;
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import type { RawMaterial, PackagingItem } from '@model/Inventory';
 import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom';
 import {
@@ -71,41 +71,39 @@ export const PurchaseEditScreen: React.FC = () => {
   const [formErrors, setFormErrors] = useState<{ [key: string]: string }>({});
   const [isInitialized, setIsInitialized] = useState(false);
 
-  // Initialize form state when purchase data loads
-  useEffect(() => {
-    if (purchase && !isInitialized) {
-      setPurchaseDate(
-        purchase.purchaseDate
-          ? new Date(purchase.purchaseDate).toISOString().split('T')[0]
-          : new Date().toISOString().split('T')[0]
-      );
-      setSupplierId(purchase.supplierId || '');
-      setNotes(purchase.notes || '');
+  // Fill the form once when the purchase loads (during render, guarded by isInitialized)
+  if (purchase && !isInitialized) {
+    setPurchaseDate(
+      purchase.purchaseDate
+        ? new Date(purchase.purchaseDate).toISOString().split('T')[0]
+        : new Date().toISOString().split('T')[0]
+    );
+    setSupplierId(purchase.supplierId || '');
+    setNotes(purchase.notes || '');
 
-      if (purchase.items && purchase.items.length > 0) {
-        setItems(
-          purchase.items.map((item) => {
-            const qty = Number(item.quantityOrdered) || 0;
-            const itemTotal =
-              Number(item.subtotal) || (qty * Number(item.unitCost || 0));
-            return {
-              tempId: item.id || Math.random().toString(36).substring(2, 9),
-              itemType:
-                item.inventoryItem?.itemType === 'PACKAGING' ? 'PACKAGING' : 'RAW_MATERIAL',
-              inventoryItemId: item.inventoryItemId,
-              itemName: item.inventoryItem?.name || '',
-              sku: item.inventoryItem?.sku || '',
-              unit: item.inventoryItem?.unit || 'pcs',
-              systemStock: 0,
-              quantityOrdered: qty,
-              totalPrice: itemTotal,
-            };
-          })
-        );
-      }
-      setIsInitialized(true);
+    if (purchase.items && purchase.items.length > 0) {
+      setItems(
+        purchase.items.map((item, index) => {
+          const qty = Number(item.quantityOrdered) || 0;
+          const itemTotal =
+            Number(item.subtotal) || (qty * Number(item.unitCost || 0));
+          return {
+            tempId: item.id || `loaded-${index}`,
+            itemType:
+              item.inventoryItem?.itemType === 'PACKAGING' ? 'PACKAGING' : 'RAW_MATERIAL',
+            inventoryItemId: item.inventoryItemId,
+            itemName: item.inventoryItem?.name || '',
+            sku: item.inventoryItem?.sku || '',
+            unit: item.inventoryItem?.unit || 'pcs',
+            systemStock: 0,
+            quantityOrdered: qty,
+            totalPrice: itemTotal,
+          };
+        })
+      );
     }
-  }, [purchase, isInitialized]);
+    setIsInitialized(true);
+  }
 
   // Calculations
   const totalItemsCount = items.length;

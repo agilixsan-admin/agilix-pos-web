@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   FileSpreadsheet,
   TrendingUp,
@@ -41,16 +41,14 @@ export const FinancialReportsScreen: React.FC = () => {
     ? 'ALL'
     : currentOutlet?.id || accessibleOutlets[0]?.id || '';
 
-  const [selectedOutletId, setSelectedOutletId] = useState<string>(defaultOutletId);
+  const [chosenOutletId, setChosenOutletId] = useState<string>(defaultOutletId);
+  // Restricted users fall back to an outlet they can access
+  const selectedOutletId =
+    isSuperAdmin ||
+    (chosenOutletId !== 'ALL' && accessibleOutlets.some((o) => o.id === chosenOutletId))
+      ? chosenOutletId
+      : currentOutlet?.id || accessibleOutlets[0]?.id || '';
   const [activeTab, setActiveTab] = useState<'INCOME' | 'BALANCE' | 'CASH_FLOW'>('INCOME');
-
-  useEffect(() => {
-    if (!isSuperAdmin) {
-      if (selectedOutletId === 'ALL' || !accessibleOutlets.some((o) => o.id === selectedOutletId)) {
-        setSelectedOutletId(currentOutlet?.id || accessibleOutlets[0]?.id || '');
-      }
-    }
-  }, [isSuperAdmin, currentOutlet, accessibleOutlets, selectedOutletId]);
 
   const isAllBranches = isSuperAdmin && selectedOutletId === 'ALL';
   const effectiveOutletId = isAllBranches ? undefined : selectedOutletId || undefined;
@@ -146,7 +144,7 @@ export const FinancialReportsScreen: React.FC = () => {
               <CustomSelect
                 options={outletOptions}
                 value={selectedOutletId}
-                onChange={setSelectedOutletId}
+                onChange={setChosenOutletId}
               />
             </div>
           ) : (

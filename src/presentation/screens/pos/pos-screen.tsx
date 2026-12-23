@@ -217,19 +217,27 @@ export const PosScreen: React.FC = () => {
   const [orderProcessing, setOrderProcessing] = useState<boolean>(false);
   const [isMobileCartOpen, setIsMobileCartOpen] = useState<boolean>(false);
 
-  // Preserve shift object during close shift modal workflow
-  useEffect(() => {
-    if (currentShift && isCloseShiftModalOpen) {
-      setClosingShift(currentShift);
-    }
-  }, [currentShift, isCloseShiftModalOpen]);
+  // Preserve shift object during close shift modal workflow (render-time sync instead of an effect)
+  if (currentShift && isCloseShiftModalOpen && closingShift !== currentShift) {
+    setClosingShift(currentShift);
+  }
 
-  // Auto-prompt Open Shift Modal when cashier opens POS and has no active shift
-  useEffect(() => {
+  // Auto-prompt Open Shift Modal when cashier opens POS and has no active shift.
+  // Re-evaluated only when one of these inputs changes, so closing the modal keeps it closed.
+  const shiftPromptKey = [
+    shiftLoading,
+    effectiveOutlet?.id ?? '',
+    currentShift === null,
+    isCloseShiftModalOpen,
+    Boolean(closingShift),
+  ].join('|');
+  const [evaluatedShiftPromptKey, setEvaluatedShiftPromptKey] = useState<string | null>(null);
+  if (shiftPromptKey !== evaluatedShiftPromptKey) {
+    setEvaluatedShiftPromptKey(shiftPromptKey);
     if (!shiftLoading && effectiveOutlet?.id && currentShift === null && !isCloseShiftModalOpen && !closingShift) {
       setIsOpenShiftModalOpen(true);
     }
-  }, [shiftLoading, effectiveOutlet?.id, currentShift, isCloseShiftModalOpen, closingShift]);
+  }
 
   // Tenant without any outlet: show the modal once on load; it explains that an outlet must be created first
   const [noOutletNoticeDismissed, setNoOutletNoticeDismissed] = useState<boolean>(false);

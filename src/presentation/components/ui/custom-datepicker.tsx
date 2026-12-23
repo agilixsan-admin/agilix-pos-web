@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useFloatingPortal } from './use-floating-portal';
@@ -81,13 +81,13 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
     new Date(initialDate.getFullYear(), initialDate.getMonth(), 1)
   );
 
-  // Synchronize viewDate when value changes
-  useEffect(() => {
-    if (value) {
-      const d = parseYMDToDate(value);
-      if (d) setViewDate(new Date(d.getFullYear(), d.getMonth(), 1));
-    }
-  }, [value]);
+  // Jump the calendar to the selected month when value changes (render-time sync instead of an effect)
+  const [syncedValue, setSyncedValue] = useState(value);
+  if (value !== syncedValue) {
+    setSyncedValue(value);
+    const d = value ? parseYMDToDate(value) : null;
+    if (d) setViewDate(new Date(d.getFullYear(), d.getMonth(), 1));
+  }
 
   const prevMonth = () => {
     setViewDate((prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1));

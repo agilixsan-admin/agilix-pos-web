@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   usePackagingDetail,
@@ -51,9 +51,10 @@ export const PackagingEditScreen: React.FC = () => {
   const [newCatName, setNewCatName] = useState('');
   const [newCatDesc, setNewCatDesc] = useState('');
 
-  // Sync state when data loads
-  useEffect(() => {
-    if (packaging) {
+  // Copy packaging into the form once per loaded record (render-time sync instead of an effect)
+  const [syncedPackaging, setSyncedPackaging] = useState<typeof packaging | null>(null);
+  if (packaging && packaging !== syncedPackaging) {
+    setSyncedPackaging(packaging);
       setName(packaging.name || '');
       setSku(packaging.sku || packaging.code || '');
       const catId =
@@ -65,8 +66,7 @@ export const PackagingEditScreen: React.FC = () => {
       setStatus(packaging.status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE');
       setUnit(packaging.unit || packaging.inventoryItem?.unit || 'pcs');
       setMinimumStock(String(packaging.minimumStock ?? packaging.minStock ?? packaging.inventoryItem?.minimumStock ?? 0));
-    }
-  }, [packaging]);
+  }
 
   const handleGenerateSku = () => {
     const prefix = 'PKG';

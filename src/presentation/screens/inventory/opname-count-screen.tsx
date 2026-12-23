@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -56,9 +56,11 @@ export const OpnameCountScreen: React.FC = () => {
   const [saveSuccessMsg, setSaveSuccessMsg] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
-  // Initialize local counts state when opname detail is loaded
-  useEffect(() => {
-    if (opname?.items) {
+  // Rebuild local counts whenever a new opname record arrives (render-time sync instead of an effect)
+  const [syncedOpname, setSyncedOpname] = useState<typeof opname | null>(null);
+  if (opname?.items && opname !== syncedOpname) {
+    setSyncedOpname(opname);
+    {
       const initialMap: Record<string, LocalItemCount> = {};
       opname.items.forEach((item) => {
         initialMap[item.inventoryItemId] = {
@@ -70,7 +72,7 @@ export const OpnameCountScreen: React.FC = () => {
       });
       setCountsMap(initialMap);
     }
-  }, [opname]);
+  }
 
   // Handle count change
   const handleCountChange = (itemId: string, val: string) => {

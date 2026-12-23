@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import {
   SlidersHorizontal,
@@ -43,14 +43,9 @@ export const AdjustmentsScreen: React.FC = () => {
 
   // Selected Outlet state (Multi-Outlet Scoping)
   const queryOutletId = searchParams.get('outletId');
-  const [selectedOutletId, setSelectedOutletId] = useState<string>(queryOutletId || '');
-
-  // Auto-select outlet on load
-  useEffect(() => {
-    if (!selectedOutletId && (currentOutlet?.id || outlets[0]?.id)) {
-      setSelectedOutletId(currentOutlet?.id || outlets[0]?.id || '');
-    }
-  }, [currentOutlet, outlets, selectedOutletId]);
+  const [chosenOutletId, setChosenOutletId] = useState<string | null>(queryOutletId || null);
+  // Until the user picks one, follow the active outlet (or the first outlet)
+  const selectedOutletId = chosenOutletId ?? (currentOutlet?.id || outlets[0]?.id || '');
 
   const effectiveOutletId =
     selectedOutletId ||
@@ -139,7 +134,7 @@ export const AdjustmentsScreen: React.FC = () => {
               icon={<Store className="w-4 h-4 text-[#0D5C53]" />}
               value={effectiveOutletId}
               onChange={(val) => {
-                setSelectedOutletId(val);
+                setChosenOutletId(val);
                 setSearchParams({ outletId: val });
                 setPage(1);
               }}

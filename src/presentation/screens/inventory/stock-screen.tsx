@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   Boxes,
@@ -35,14 +35,9 @@ export const StockScreen: React.FC = () => {
   const { data: outlets = [] } = useOutlets();
 
   // Selected Outlet state (Branch Scoping)
-  const [selectedOutletId, setSelectedOutletId] = useState<string>('');
-
-  // Auto-select outlet on load
-  useEffect(() => {
-    if (!selectedOutletId && (currentOutlet?.id || outlets[0]?.id)) {
-      setSelectedOutletId(currentOutlet?.id || outlets[0]?.id || '');
-    }
-  }, [currentOutlet, outlets, selectedOutletId]);
+  const [chosenOutletId, setChosenOutletId] = useState<string | null>(null);
+  // Until the user picks one, follow the active outlet (or the first outlet)
+  const selectedOutletId = chosenOutletId ?? (currentOutlet?.id || outlets[0]?.id || '');
 
   const effectiveOutletId =
     selectedOutletId ||
@@ -147,7 +142,7 @@ export const StockScreen: React.FC = () => {
               icon={<Store className="w-4 h-4 text-[#0A574E]" />}
               value={effectiveOutletId}
               onChange={(val) => {
-                setSelectedOutletId(val);
+                setChosenOutletId(val);
                 setPage(1);
               }}
               options={outlets.map((outlet) => ({

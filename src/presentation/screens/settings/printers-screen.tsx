@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import type {
   PrinterSetting,
   PrinterType,
@@ -68,14 +68,9 @@ export const PrintersScreen: React.FC = () => {
   const outlets = useMemo(() => (Array.isArray(rawOutlets) ? rawOutlets : []), [rawOutlets]);
 
   // Selected Outlet state
-  const [selectedOutletId, setSelectedOutletId] = useState<string>('');
-
-  // Auto-select outlet on load
-  useEffect(() => {
-    if (!selectedOutletId && (currentOutlet?.id || outlets[0]?.id)) {
-      setSelectedOutletId(currentOutlet?.id || outlets[0]?.id || '');
-    }
-  }, [currentOutlet, outlets, selectedOutletId]);
+  const [chosenOutletId, setChosenOutletId] = useState<string | null>(null);
+  // Until the user picks one, follow the active outlet (or the first outlet)
+  const selectedOutletId = chosenOutletId ?? (currentOutlet?.id || outlets[0]?.id || '');
 
   const effectiveOutletId = selectedOutletId || currentOutlet?.id || (outlets.length > 0 ? outlets[0].id : '');
   const activeOutlet = outlets.find((o) => o.id === effectiveOutletId) || currentOutlet;
@@ -171,23 +166,24 @@ export const PrintersScreen: React.FC = () => {
   const [previewPaperSize, setPreviewPaperSize] = useState<'58mm' | '80mm'>(paperWidth || '58mm');
   const logoFileInputRef = React.useRef<HTMLInputElement | null>(null);
 
-  useEffect(() => {
-    if (paperWidth) {
-      setPreviewPaperSize(paperWidth);
-    }
-  }, [paperWidth]);
+  // Follow the saved paper width when it loads or changes (render-time sync instead of an effect)
+  const [syncedPaperWidth, setSyncedPaperWidth] = useState(paperWidth);
+  if (paperWidth !== syncedPaperWidth) {
+    setSyncedPaperWidth(paperWidth);
+    if (paperWidth) setPreviewPaperSize(paperWidth);
+  }
 
-  // Sync with fetched posSettings
-  useEffect(() => {
-    if (posSettings) {
+  // Copy posSettings into the form once per loaded record (render-time sync instead of an effect)
+  const [syncedPosSettings, setSyncedPosSettings] = useState<typeof posSettings | null>(null);
+  if (posSettings && posSettings !== syncedPosSettings) {
+    setSyncedPosSettings(posSettings);
       setBillLogoUrl(posSettings.billLogoUrl || null);
       if (posSettings.billFooterText !== undefined) {
         const text = posSettings.billFooterText || '';
         setBillFooterText(text);
         setIsFooterEnabled(Boolean(text && text.trim().length > 0));
       }
-    }
-  }, [posSettings]);
+  }
 
   const handleLogoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -492,7 +488,7 @@ export const PrintersScreen: React.FC = () => {
               ariaLabel="Pilih Cabang Printer"
               icon={<Store className="w-4 h-4 text-[#0D5C53]" />}
               value={effectiveOutletId}
-              onChange={(val) => setSelectedOutletId(val)}
+              onChange={(val) => setChosenOutletId(val)}
               options={outlets.map((outlet) => ({
                 value: outlet.id,
                 label: outlet.name,

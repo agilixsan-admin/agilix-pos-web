@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Modal, Button, FormTextarea } from '@presentation/components/ui';
 
 interface ItemNoteModalProps {
@@ -18,9 +18,12 @@ export const ItemNoteModal: React.FC<ItemNoteModalProps> = ({
 }) => {
   const [notes, setNotes] = useState<string>(initialNotes);
 
-  useEffect(() => {
+  // Reset the text when the modal opens or the item changes (render-time sync instead of an effect)
+  const [syncedFrom, setSyncedFrom] = useState({ initialNotes, isOpen });
+  if (syncedFrom.initialNotes !== initialNotes || syncedFrom.isOpen !== isOpen) {
+    setSyncedFrom({ initialNotes, isOpen });
     setNotes(initialNotes || '');
-  }, [initialNotes, isOpen]);
+  }
 
   if (!isOpen) return null;
 

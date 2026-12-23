@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Outlet } from '@model/Auth';
 import {
@@ -83,24 +83,31 @@ export const OutletsScreen: React.FC = () => {
     email: '',
   });
 
-  // Sync selected outlet on load
-  useEffect(() => {
-    if (outlets.length > 0) {
-      const active = outlets.find((o) => o.id === selectedOutletId) ||
-        outlets.find((o) => o.id === currentOutlet?.id) ||
-        outlets[0];
-
-      if (active) {
-        setSelectedOutletId(active.id);
-        setFormData({
-          name: active.name || '',
-          address: active.address || '',
-          phone: active.phone || '',
-          email: active.email || '',
-        });
-      }
-    }
-  }, [outlets, selectedOutletId, currentOutlet?.id]);
+  // Select an outlet and fill the form from it when the outlet list, the selection or the
+  // active outlet changes (render-time sync instead of an effect)
+  const [syncedFrom, setSyncedFrom] = useState<{
+    outlets: Outlet[];
+    selectedId: string;
+    currentId: string | undefined;
+  } | null>(null);
+  if (
+    outlets.length > 0 &&
+    (syncedFrom?.outlets !== outlets ||
+      syncedFrom.selectedId !== selectedOutletId ||
+      syncedFrom.currentId !== currentOutlet?.id)
+  ) {
+    const active = outlets.find((o) => o.id === selectedOutletId) ||
+      outlets.find((o) => o.id === currentOutlet?.id) ||
+      outlets[0];
+    setSyncedFrom({ outlets, selectedId: active.id, currentId: currentOutlet?.id });
+    setSelectedOutletId(active.id);
+    setFormData({
+      name: active.name || '',
+      address: active.address || '',
+      phone: active.phone || '',
+      email: active.email || '',
+    });
+  }
 
   const handleSelectOutlet = (outlet: Outlet) => {
     setSelectedOutletId(outlet.id);

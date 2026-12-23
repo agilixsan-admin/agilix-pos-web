@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useSupplierDetail, useUpdateSupplierMutation } from '@domain/hooks';
 import {
@@ -39,9 +39,10 @@ export const SupplierEditScreen: React.FC = () => {
   const [notes, setNotes] = useState('');
   const [status, setStatus] = useState<'ACTIVE' | 'INACTIVE'>('ACTIVE');
 
-  // Sync state when data loads
-  useEffect(() => {
-    if (supplier) {
+  // Copy supplier into the form once per loaded record (render-time sync instead of an effect)
+  const [syncedSupplier, setSyncedSupplier] = useState<typeof supplier | null>(null);
+  if (supplier && supplier !== syncedSupplier) {
+    setSyncedSupplier(supplier);
       setCode(supplier.code || '');
       setName(supplier.name || '');
       setContactPerson(supplier.contactPerson || '');
@@ -53,8 +54,7 @@ export const SupplierEditScreen: React.FC = () => {
       setPostalCode(supplier.postalCode || '');
       setNotes(supplier.notes || '');
       setStatus(supplier.status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE');
-    }
-  }, [supplier]);
+  }
 
   const handleGenerateCode = () => {
     const rand = Math.floor(100 + Math.random() * 900);

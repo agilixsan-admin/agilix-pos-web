@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   CircleDollarSign,
   TrendingUp,
@@ -35,15 +35,13 @@ export const ProfitReportScreen: React.FC = () => {
     ? 'ALL'
     : currentOutlet?.id || accessibleOutlets[0]?.id || '';
 
-  const [selectedOutletId, setSelectedOutletId] = useState<string>(defaultOutletId);
-
-  useEffect(() => {
-    if (!isSuperAdmin) {
-      if (selectedOutletId === 'ALL' || !accessibleOutlets.some((o) => o.id === selectedOutletId)) {
-        setSelectedOutletId(currentOutlet?.id || accessibleOutlets[0]?.id || '');
-      }
-    }
-  }, [isSuperAdmin, currentOutlet, accessibleOutlets, selectedOutletId]);
+  const [chosenOutletId, setChosenOutletId] = useState<string>(defaultOutletId);
+  // Restricted users fall back to an outlet they can access
+  const selectedOutletId =
+    isSuperAdmin ||
+    (chosenOutletId !== 'ALL' && accessibleOutlets.some((o) => o.id === chosenOutletId))
+      ? chosenOutletId
+      : currentOutlet?.id || accessibleOutlets[0]?.id || '';
 
   const isAllBranches = isSuperAdmin && selectedOutletId === 'ALL';
   const effectiveOutletId = isAllBranches ? undefined : selectedOutletId || undefined;
@@ -138,7 +136,7 @@ export const ProfitReportScreen: React.FC = () => {
             <CustomSelect
               icon={<Store className="w-4 h-4 text-[#0D5C53]" />}
               value={selectedOutletId}
-              onChange={(val) => setSelectedOutletId(val)}
+              onChange={(val) => setChosenOutletId(val)}
               options={outletOptions}
             />
           ) : (
