@@ -49,11 +49,17 @@ export const useAuthStore = create<AuthStoreState>()(
             }
           : null;
         const defaultOutlet = outlets.find((o) => o.id === user.outletId) || outlets[0] || null;
+        // Keep the previously chosen outlet only if this login can still access it;
+        // a persisted outlet may belong to another tenant or account.
+        const previousOutletId = get().currentOutlet?.id;
+        const previousOutlet = previousOutletId
+          ? outlets.find((o) => o.id === previousOutletId) || null
+          : null;
         set({
           user,
           tenant: normalizedTenant,
           outlets,
-          currentOutlet: get().currentOutlet || defaultOutlet,
+          currentOutlet: previousOutlet || defaultOutlet,
           accessToken,
           refreshToken: refreshToken || null,
           isTenantLocked:
@@ -107,6 +113,12 @@ export const useAuthStore = create<AuthStoreState>()(
               name: resolvedName,
               businessName: rawTenant.businessName || resolvedName,
             };
+          }
+          // Drop a persisted outlet that is not among this session's outlets
+          // (saved by an older build that kept it across logins).
+          const outlets = state.outlets || [];
+          if (state.currentOutlet && !outlets.some((o) => o.id === state.currentOutlet?.id)) {
+            state.currentOutlet = outlets[0] || null;
           }
         }
       },

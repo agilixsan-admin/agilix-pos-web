@@ -24,7 +24,8 @@ httpClient.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`;
     }
 
-    if (currentOutlet?.id && config.headers) {
+    // Outlet context only belongs to an authenticated session (not e.g. the login call)
+    if (token && currentOutlet?.id && config.headers) {
       config.headers['X-Outlet-Id'] = currentOutlet.id;
     }
 
