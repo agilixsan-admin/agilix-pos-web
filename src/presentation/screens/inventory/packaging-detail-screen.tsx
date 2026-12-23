@@ -6,6 +6,7 @@ import {
   useStockMovements,
   useProducts,
 } from '@domain/hooks';
+import { useAuthStore } from '@domain/state/auth-store';
 import {
   ArrowLeft,
   Edit2,
@@ -35,6 +36,7 @@ import { formatRupiah, formatDateTime } from '@utils/formatters';
 export const PackagingDetailScreen: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const currentOutlet = useAuthStore((state) => state.currentOutlet);
 
   // Queries
   const { data: packaging, isLoading: loadingItem } = usePackagingDetail(id);
@@ -86,9 +88,13 @@ export const PackagingDetailScreen: React.FC = () => {
   }
 
   const invStocks: InventoryStockEntry[] = packaging.inventoryItem?.stocks || packaging.stocks || [];
-  const currentStock = typeof packaging.currentStock === 'number'
-    ? packaging.currentStock
-    : invStocks.reduce((sum, s) => sum + Number(s.quantity || 0), 0);
+  // Stock of the active outlet, as on the packaging list; the total is used only without an outlet
+  const outletStocks = currentOutlet
+    ? invStocks.filter((s) => s.outletId === currentOutlet.id)
+    : invStocks;
+  const currentStock = invStocks.length > 0
+    ? outletStocks.reduce((sum, s) => sum + Number(s.quantity || 0), 0)
+    : Number(packaging.currentStock ?? 0);
   const minStock = Number(
     packaging.minimumStock ??
       packaging.minStock ??
@@ -271,12 +277,14 @@ export const PackagingDetailScreen: React.FC = () => {
                   </span>
                 </div>
 
-                <div>
-                  <span className="text-slate-400 font-medium block">Supplier Terkait</span>
-                  <span className="font-semibold text-slate-700 mt-0.5 block">
-                    {packaging.supplierName || 'PT. Global Packaging Solution'}
-                  </span>
-                </div>
+                {packaging.supplierName && (
+                  <div>
+                    <span className="text-slate-400 font-medium block">Supplier Terkait</span>
+                    <span className="font-semibold text-slate-700 mt-0.5 block">
+                      {packaging.supplierName}
+                    </span>
+                  </div>
+                )}
 
                 <div className="sm:col-span-2 pt-3 border-t border-slate-100">
                   <span className="text-slate-400 font-medium block">Deskripsi & Catatan Khusus</span>
