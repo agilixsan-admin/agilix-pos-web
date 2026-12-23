@@ -12,6 +12,17 @@ import {
   EmptyState,
 } from '@presentation/components/ui';
 
+/** Readable actor label: the user's name, or a label for non-user actors. */
+const getActorLabel = (log: AuditLogItem): string => {
+  if (log.actorName) return log.actorName;
+  if (log.actorType === 'CONSOLE') return 'Agilix Console';
+  if (log.actorType === 'USER' && log.actorId) {
+    // null = the API looked the user up and it no longer exists; undefined = older API without names
+    return log.actorName === null ? 'Pengguna terhapus' : log.actorId;
+  }
+  return 'Sistem';
+};
+
 export const AuditLogsScreen: React.FC = () => {
   const [selectedAction] = useState('ALL');
   const [search, setSearch] = useState('');
@@ -28,7 +39,8 @@ export const AuditLogsScreen: React.FC = () => {
     const actionMatch = log.action?.toLowerCase().includes(q);
     const actorMatch =
       log.actorType?.toLowerCase().includes(q) ||
-      log.actorName?.toLowerCase().includes(q);
+      log.actorName?.toLowerCase().includes(q) ||
+      log.actorEmail?.toLowerCase().includes(q);
     return actionMatch || actorMatch;
   });
 
@@ -113,8 +125,11 @@ export const AuditLogsScreen: React.FC = () => {
                     <td className="py-3.5 px-4">
                       <Badge variant="neutral">{log.actorType}</Badge>
                     </td>
-                    <td className="py-3.5 px-4 font-bold text-slate-900">
-                      {log.actorName || log.actorId || 'Sistem'}
+                    <td className="py-3.5 px-4">
+                      <p className="font-bold text-slate-900">{getActorLabel(log)}</p>
+                      {log.actorEmail && (
+                        <p className="text-[11px] text-slate-500">{log.actorEmail}</p>
+                      )}
                     </td>
                     <td className="py-3.5 px-4">{getActionBadge(log.action)}</td>
                     <td className="py-3.5 px-4 font-mono text-[11px] text-slate-500 max-w-xs truncate">
@@ -164,9 +179,17 @@ export const AuditLogsScreen: React.FC = () => {
               </div>
               <div>
                 <span className="text-slate-400 block mb-0.5">Pelaku / Aktor</span>
-                <span className="font-semibold text-slate-800">
-                  {selectedLog.actorName || selectedLog.actorId || '-'}
+                <span className="font-semibold text-slate-800 block">
+                  {getActorLabel(selectedLog)}
                 </span>
+                {selectedLog.actorEmail && (
+                  <span className="text-slate-500 block">{selectedLog.actorEmail}</span>
+                )}
+                {selectedLog.actorId && (
+                  <span className="font-mono text-[10px] text-slate-400 block break-all">
+                    ID: {selectedLog.actorId}
+                  </span>
+                )}
               </div>
             </div>
 

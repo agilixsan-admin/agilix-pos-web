@@ -270,7 +270,9 @@ export interface AuditLogItem {
   tenantId: string;
   actorType: string;
   actorId: string | null;
-  actorName?: string;
+  /** Acting user's name; null when the actor is not a user or was deleted. */
+  actorName?: string | null;
+  actorEmail?: string | null;
   action: string;
   metadata: Record<string, unknown> | null;
   createdAt: string;
