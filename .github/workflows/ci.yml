@@ -22,5 +22,8 @@ jobs:
 
       - run: npm ci
 
+      # ESLint (incl. React hooks / compiler rules); must stay at 0 problems
+      - run: npm run lint
+
       # Type-check (tsc -b) + Vite production build
       - run: npm run build
