@@ -1,5 +1,6 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { useAuthStore } from '@domain/state/auth-store';
+import { formatApiMessage } from '@utils/api-error';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
@@ -54,6 +55,13 @@ const processQueue = (error: AxiosError | null, token: string | null = null) => 
 httpClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError<{ message?: string; code?: string }>) => {
+    // Validation errors arrive with `message` as a string array; turn it into one
+    // readable string so every `response.data.message` reader can show it as is.
+    const errorData = error.response?.data as { message?: unknown } | undefined;
+    if (errorData && Array.isArray(errorData.message)) {
+      errorData.message = formatApiMessage(errorData.message);
+    }
+
     const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
 
     if (!originalRequest) {

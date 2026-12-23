@@ -1,14 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { Store, Banknote, ShieldAlert } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Store, Banknote, ShieldAlert, Building2 } from 'lucide-react';
 import { Modal, Button, FormField, toast, RupiahInput } from '@presentation/components/ui';
 import { useOpenShiftMutation, useFinancialAccounts } from '@domain/hooks/queries';
 import { useAuthStore } from '@domain/state/auth-store';
+import { useAccess } from '@domain/hooks/use-access';
+import { getApiErrorMessage } from '@utils/api-error';
 
 interface OpenShiftModalProps {
   isOpen: boolean;
   onClose: () => void;
-  outletId: string;
-  outletName: string;
+  /** Active outlet; null when the tenant has no outlet yet. */
+  outletId: string | null;
+  outletName: string | null;
 }
 
 const QUICK_AMOUNTS = [100000, 200000, 300000, 500000];
@@ -20,12 +24,15 @@ export const OpenShiftModal: React.FC<OpenShiftModalProps> = ({
   outletName,
 }) => {
   const user = useAuthStore((state) => state.user);
+  const navigate = useNavigate();
+  const { hasAccess } = useAccess();
+  const canManageOutlets = hasAccess('outlet:read');
   const [openingCash, setOpeningCash] = useState<number>(0);
   const [notes, setNotes] = useState<string>('');
   const [isManualEdit, setIsManualEdit] = useState<boolean>(false);
   const openShiftMutation = useOpenShiftMutation();
 
-  const { data: financialAccounts } = useFinancialAccounts(outletId);
+  const { data: financialAccounts } = useFinancialAccounts(outletId ?? undefined);
   const cashDrawerAccount = financialAccounts?.find(
     (acc) => acc.accountType === 'CASH' && (acc.outletId === outletId || !acc.outletId)
   );
@@ -38,6 +45,10 @@ export const OpenShiftModal: React.FC<OpenShiftModalProps> = ({
   }, [isOpen, cashDrawerAccount, systemDrawerBalance, isManualEdit]);
 
   const handleOpen = async () => {
+    if (!outletId) {
+      toast.error('Belum ada outlet aktif. Buat outlet terlebih dahulu.');
+      return;
+    }
     if (openingCash < 0) {
       toast.error('Modal awal tidak boleh negatif.');
       return;
@@ -52,12 +63,56 @@ export const OpenShiftModal: React.FC<OpenShiftModalProps> = ({
       toast.success('Shift kasir berhasil dibuka!');
       onClose();
     } catch (err: unknown) {
-      const errorMsg =
-        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-        'Gagal membuka shift kasir.';
-      toast.error(errorMsg);
+      toast.error(getApiErrorMessage(err, 'Gagal membuka shift kasir.'));
     }
   };
+
+  if (!outletId) {
+    return (
+      <Modal
+        isOpen={isOpen}
+        onClose={onClose}
+        title="Belum Ada Outlet"
+        subtitle="Shift kasir hanya bisa dibuka di sebuah outlet"
+        maxWidth="md"
+        footer={
+          <div className="flex items-center justify-end gap-2 w-full">
+            <Button variant="outline" size="sm" onClick={onClose}>
+              Tutup
+            </Button>
+            {canManageOutlets && (
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  onClose();
+                  navigate('/settings/outlets');
+                }}
+                leftIcon={<Building2 className="w-4 h-4" />}
+                className="font-bold"
+              >
+                Buat Outlet
+              </Button>
+            )}
+          </div>
+        }
+      >
+        <div className="p-4 bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/90 dark:border-amber-800 rounded-xl flex items-start gap-3 text-xs text-amber-900 dark:text-amber-200">
+          <Building2 className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+          <div className="space-y-1.5 leading-relaxed">
+            <p className="font-bold text-sm">Akun ini belum memiliki outlet.</p>
+            <p>
+              Transaksi dan shift kasir selalu tercatat di sebuah outlet (cabang). Buat outlet
+              pertama Anda terlebih dahulu, lalu kembali ke halaman Kasir untuk membuka shift.
+            </p>
+            {!canManageOutlets && (
+              <p>Hubungi pemilik atau admin usaha untuk membuat outlet.</p>
+            )}
+          </div>
+        </div>
+      </Modal>
+    );
+  }
 
   return (
     <Modal
@@ -95,7 +150,7 @@ export const OpenShiftModal: React.FC<OpenShiftModalProps> = ({
               <Store className="w-4 h-4" />
             </div>
             <div>
-              <p className="font-bold text-slate-800 dark:text-slate-100">{outletName || 'Cabang POS'}</p>
+              <p className="font-bold text-slate-800 dark:text-slate-100">{outletName}</p>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Kasir: <strong className="text-slate-700 dark:text-slate-200">{user?.name || user?.email}</strong>
               </p>

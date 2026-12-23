@@ -75,7 +75,7 @@ const getProductInitials = (name?: string): string => {
 export const PosScreen: React.FC = () => {
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const { currentOutlet, setCurrentOutlet } = useAuthStore();
-  const { data: rawOutlets = [] } = useOutlets();
+  const { data: rawOutlets = [], isSuccess: outletsLoaded } = useOutlets();
   const outlets = Array.isArray(rawOutlets) && rawOutlets.length > 0
     ? rawOutlets
     : useAuthStore.getState().outlets || [];
@@ -228,6 +228,10 @@ export const PosScreen: React.FC = () => {
       setIsOpenShiftModalOpen(true);
     }
   }, [shiftLoading, effectiveOutlet?.id, currentShift, isCloseShiftModalOpen, closingShift]);
+
+  // Tenant without any outlet: show the modal once on load; it explains that an outlet must be created first
+  const [noOutletNoticeDismissed, setNoOutletNoticeDismissed] = useState<boolean>(false);
+  const showNoOutletNotice = outletsLoaded && !effectiveOutlet && !noOutletNoticeDismissed;
 
   // Filtered Products
   const filteredProducts = products.filter((product) => {
@@ -1125,7 +1129,7 @@ export const PosScreen: React.FC = () => {
                 ) : (
                   <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1 shrink-0 text-xs font-semibold text-slate-700 dark:text-slate-200">
                     <Building2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                    <span>{effectiveOutlet?.name || 'Outlet Utama'}</span>
+                    <span>{effectiveOutlet?.name || 'Belum ada outlet'}</span>
                   </div>
                 )}
 
@@ -1556,10 +1560,13 @@ export const PosScreen: React.FC = () => {
 
       {/* MODAL 10: OPEN SHIFT MODAL */}
       <OpenShiftModal
-        isOpen={isOpenShiftModalOpen}
-        onClose={() => setIsOpenShiftModalOpen(false)}
-        outletId={effectiveOutlet?.id || ''}
-        outletName={effectiveOutlet?.name || 'Outlet Utama'}
+        isOpen={isOpenShiftModalOpen || showNoOutletNotice}
+        onClose={() => {
+          setIsOpenShiftModalOpen(false);
+          setNoOutletNoticeDismissed(true);
+        }}
+        outletId={effectiveOutlet?.id ?? null}
+        outletName={effectiveOutlet?.name ?? null}
       />
 
       {/* MODAL 11: PETTY CASH (KAS KELUAR) MODAL */}

@@ -103,7 +103,7 @@ export const TableFloorView: React.FC<TableFloorViewProps> = ({
           )}
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">{effectiveOutlet?.name || 'Agilix Outlet'}</h2>
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">{effectiveOutlet?.name || 'Belum ada outlet'}</h2>
               {currentShift ? (
                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                   Shift Aktif • {new Date(currentShift.openedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
